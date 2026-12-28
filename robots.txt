@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tiagoraw.com/sitemap.xml
