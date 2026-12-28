@@ -1,15 +1,4 @@
 const raiz = document.documentElement;
-const guarda = {
-  ler() { try { return localStorage.getItem('aviso-fechado'); } catch { return null; } },
-  gravar(v) { try { localStorage.setItem('aviso-fechado', v); } catch {} }
-};
-
-const aviso = document.querySelector('.aviso');
-if (aviso) {
-  const texto = aviso.querySelector('a').textContent;
-  if (guarda.ler() === texto) raiz.classList.add('sem-aviso');
-  aviso.querySelector('button').addEventListener('click', () => { raiz.classList.add('sem-aviso'); guarda.gravar(texto); });
-}
 
 const abre = document.querySelector('.abre-menu');
 if (abre) {
@@ -71,9 +60,6 @@ document.querySelectorAll('[data-tom]').forEach(x => ['pointerenter', 'focusin']
 // O menu sai da frente quando a página desce e volta quando ela sobe.
 const topo = document.querySelector('.topo'), abertura = document.querySelector('.abertura');
 if (topo) {
-  // O menu começa a acompanhar a rolagem só depois que o aviso passa.
-  const medir = () => topo.style.setProperty('--inicio', `${topo.offsetTop}px`);
-  new ResizeObserver(medir).observe(document.body); medir();
   let antes = scrollY;
   const rolar = () => {
     const y = scrollY;
