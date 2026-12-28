@@ -44,12 +44,13 @@ document.querySelectorAll('[data-tom]').forEach(x => ['pointerenter', 'focusin']
   const vidros = new Set(), alvo = { x: innerWidth * 0.7, y: innerHeight * 0.3 }, luz = { ...alvo };
   const vistos = new IntersectionObserver(l => l.forEach(v => v.isIntersecting ? vidros.add(v.target) : vidros.delete(v.target)));
   document.querySelectorAll('.vidro').forEach(v => vistos.observe(v));
+  const acima = document.querySelector('.ar')?.offsetTop || 0;
   const fundura = [0.1, -0.14, 0.2, -0.08];
   let andando = false;
   const passo = () => {
     luz.x += (alvo.x - luz.x) * 0.07; luz.y += (alvo.y - luz.y) * 0.07;
     const dx = luz.x - innerWidth / 2, dy = luz.y - innerHeight / 2, giro = Math.sin(scrollY / 900) * innerHeight * 0.22;
-    luzes.forEach((l, i) => { l.style.translate = i === 4 ? `${luz.x}px ${luz.y}px` : `${dx * fundura[i]}px ${dy * fundura[i] + (i % 2 ? giro : -giro)}px`; });
+    luzes.forEach((l, i) => { l.style.translate = i === 4 ? `${luz.x}px ${luz.y - acima}px` : `${dx * fundura[i]}px ${dy * fundura[i] + (i % 2 ? giro : -giro)}px`; });
     andando = Math.hypot(alvo.x - luz.x, alvo.y - luz.y) > 0.5;
     if (andando) requestAnimationFrame(passo);
   };
@@ -70,6 +71,9 @@ document.querySelectorAll('[data-tom]').forEach(x => ['pointerenter', 'focusin']
 // O menu sai da frente quando a página desce e volta quando ela sobe.
 const topo = document.querySelector('.topo'), abertura = document.querySelector('.abertura');
 if (topo) {
+  // O menu começa a acompanhar a rolagem só depois que o aviso passa.
+  const medir = () => topo.style.setProperty('--inicio', `${topo.offsetTop}px`);
+  new ResizeObserver(medir).observe(document.body); medir();
   let antes = scrollY;
   const rolar = () => {
     const y = scrollY;
@@ -227,7 +231,7 @@ const grupos = '.parede, .trilho, .galeria';
 if (document.querySelector('.amplia') && window.HTMLDialogElement) {
   const seta = d => `<svg viewBox="0 0 24 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
   const sala = document.createElement('dialog');
-  sala.className = 'sala'; sala.setAttribute('aria-label', 'Foto em tela cheia');
+  sala.className = 'sala'; sala.tabIndex = -1; sala.setAttribute('aria-label', 'Foto em tela cheia');
   sala.innerHTML = `<div class="tela"></div><div class="barra"><button type="button" class="ant" aria-label="Foto anterior">${seta('M7 1 2 6l5 5M2 6h21')}</button><p aria-live="polite"></p><button type="button" class="prox" aria-label="Próxima foto">${seta('m17 1 5 5-5 5M22 6H1')}</button><button type="button" class="fechar">Fechar</button></div>`;
   document.body.append(sala);
   const tela = sala.querySelector('.tela'), conta = sala.querySelector('p');
@@ -250,7 +254,7 @@ if (document.querySelector('.amplia') && window.HTMLDialogElement) {
     fotos = [...a.closest(grupos).querySelectorAll('.amplia')];
     tela.replaceChildren();
     sala.querySelectorAll('.ant, .prox').forEach(b => { b.hidden = fotos.length < 2; });
-    sala.showModal(); raiz.style.overflow = 'hidden';
+    sala.showModal(); sala.focus(); raiz.style.overflow = 'hidden';
     mostrar(fotos.indexOf(a));
   }));
   sala.querySelector('.ant').addEventListener('click', () => mostrar(n - 1));
