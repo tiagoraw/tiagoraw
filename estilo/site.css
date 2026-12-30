@@ -1,42 +1,70 @@
+/* APARÊNCIA DO SITE INTEIRO: cores, letras, espaços, posições e movimentos.
+   Índice (procure pelo título em maiúsculas):
+     1. AJUSTES GERAIS      2. FUNDO DE LUZ       3. VIDRO              4. MENU
+     5. TÍTULOS E BOTÕES    6. ABERTURA DA HOME   7. VÍDEOS             8. CARROSSEL (P`E)
+     9. PAREDE DE FOTOS    10. TELA CHEIA        11. PORTRAIT          12. POEMA E ABOUT
+    13. LOJA E PRODUTOS    14. RODAPÉ            15. VENDA, MODELO A   16. VENDA, MODELO B
+    17. TELAS MENORES      18. MOVIMENTOS
+   Como ler os números:
+     clamp(mínimo, ideal, máximo): o valor cresce com a tela, sem passar dos dois limites.
+     vw e vh: porcentagem da largura e da altura da tela. svh, lvh e dvh: o mesmo, contando as barras do celular.
+     var(--nome): usa um valor guardado com esse nome. Mudar o valor muda todos os lugares que o usam.
+   Depois de editar, rode "npm run ver" para conferir e "npm run github" para preparar a publicação. */
 /* Fonte: a que já vem em todo aparelho. Nada é baixado.
    Helvetica no Mac e no iPhone, Arial no Windows (as letras têm a mesma largura), a do sistema no Android. */
+
+/* == 1. AJUSTES GERAIS ==
+   Valores usados no site inteiro. É o primeiro lugar para mexer em espaços e cores. */
 :root{
-  --fonte:"Helvetica Neue","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --margem:max(clamp(18px,4vw,72px),env(safe-area-inset-left),env(safe-area-inset-right));
-  --vao:clamp(6px,.9vw,14px);
-  --faixa:clamp(80px,10vw,152px);
-  --topo:80px;
-  --raio:22px;
-  --suave:cubic-bezier(.16,1,.3,1);
-  --tinta-preta:#14171a;
-  --papel-claro:#f3f4f5;
+  --fonte:"Helvetica Neue","Segoe UI",Roboto,Helvetica,Arial,sans-serif;  /* as letras do site */
+  --margem:max(clamp(18px,4vw,72px),env(safe-area-inset-left),env(safe-area-inset-right));  /* respiro dos dois lados da página; respeita o recorte do iPhone deitado */
+  --vao:clamp(6px,.9vw,14px);  /* espaço entre as fotos */
+  --faixa:clamp(80px,10vw,152px);  /* espaço entre uma seção e outra */
+  --topo:80px;  /* altura do menu */
+  --raio:22px;  /* cantos arredondados dos vidros */
+  --suave:cubic-bezier(.16,1,.3,1);  /* jeito de acelerar e frear dos movimentos */
+  --tinta-preta:#14171a;  /* texto das páginas claras (loja) */
+  --papel-claro:#f3f4f5;  /* fundo das páginas claras (loja) */
 }
+/* Base de todas as páginas. O body empilha menu, conteúdo e rodapé, e o rodapé fica embaixo mesmo em página curta. */
 *{box-sizing:border-box}
 html{overflow-x:clip;-webkit-text-size-adjust:100%;scrollbar-color:#8a8f94 transparent}
-body{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;margin:0;font:300 17px/1.55 var(--fonte);background-color:var(--papel);color:var(--tinta);accent-color:currentColor}
+/* Letra do texto comum: peso 300 (fina), tamanho 17px, 1.55 de altura de linha. */
+body{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;margin:0;font:300 17px/1.55 var(--fonte);color:var(--tinta);accent-color:currentColor}
 /* A cor lisa que o Safari pinta atrás da barra de endereço, no fim da página, é a do body: ela é a média do céu, para não virar uma faixa. */
 body{--beira:color-mix(in srgb,var(--papel) 42%,var(--tom,var(--papel)));background-color:var(--beira,var(--papel))}
 /* A sala: o fundo assume a cor da foto que está na frente (o JavaScript troca --sala conforme a página anda). */
 .escuro{--papel:var(--sala,#111315);--tinta:#fff;--sobre:#14171a;--fraco:#ffffffd9}
 .claro{--papel:var(--papel-claro);--tinta:var(--tinta-preta);--sobre:#fff;--fraco:#4a5056}
+/* Fotos nunca passam da largura do espaço delas. */
 img{display:block;max-width:100%;height:auto}
 a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 h1,h2,h3,p,figure,blockquote{margin:0}
+/* Sem negrito em lugar nenhum: é uma escolha do visual do site. */
 strong,b,th{font-weight:inherit}
+/* Títulos grandes: peso 200, o mais fino. O tamanho vai de 2.15rem (celular) a 4.75rem (tela grande). */
 h1,h2{font-weight:200;font-size:clamp(2.15rem,1.2rem + 3.7vw,4.75rem);line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
+/* Todo título começa com letra maiúscula, mesmo que no conteúdo esteja em minúscula. */
 h1::first-letter,.cabeca h2::first-letter{text-transform:uppercase}
+/* s: o preço antigo, riscado. */
 s{color:var(--fraco)}
 ::selection{background:var(--tinta);color:var(--papel)}
+/* Contorno de quem navega pelo teclado (tecla Tab). Não tirar: é por ele que a pessoa sabe onde está. */
 :focus-visible{outline:2px solid currentColor;outline-offset:4px}
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
+/* Texto que só o leitor de tela lê, para quem não enxerga. */
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Atalho "Ir para o conteúdo": só aparece ao apertar Tab. */
 .pular{position:absolute;left:-999px;top:0;z-index:30;padding:.75rem 1rem;background:#fff;color:#000}
 .pular:focus{left:0}
 
+/* == 2. FUNDO DE LUZ == */
 /* O ar: manchas de luz com as cores da foto da vez. Elas passeiam sozinhas e acompanham o mouse, o dedo e a rolagem. */
+/* Registra a cor da mancha, para a troca de uma cor para outra ser gradual. */
 @property --luz{syntax:"<color>";inherits:false;initial-value:#333}
 .ceu{background-color:var(--papel);position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
+/* .ceu ocupa a página toda; .ar é do tamanho da tela e leva as manchas. */
 .ar{position:fixed;inset:0;overflow:hidden}
 /* IMPORTANTE (iPhone, Safari 26 ou mais novo): nada que encoste no topo ou na base da tela pode ser position:fixed nem sticky.
    Quando é, o Safari pinta faixas sólidas atrás da Dynamic Island e da barra de endereço.
@@ -51,8 +79,11 @@ button{font:inherit;color:inherit}
   .ceu::before,.ceu::after{content:"";position:absolute;inset:0 0 auto;z-index:1;height:150px;background-color:var(--beira);-webkit-mask:linear-gradient(#000,#0009 30%,#0003 70%,transparent);mask:linear-gradient(#000,#0009 30%,#0003 70%,transparent)}
   .ceu::after{inset:auto 0 0;height:320px;rotate:180deg;-webkit-mask:linear-gradient(#000,#000b 25%,#0005 60%,transparent);mask:linear-gradient(#000,#000b 25%,#0005 60%,transparent)}
 }
+/* Desloca 100000px em 100000px de rolagem: por isso o fundo e o menu parecem parados na tela. */
 @keyframes segue{to{transform:translate3d(0,100000px,0)}}
+/* Uma mancha de luz. O tamanho é 115% do maior lado da tela; a cor vem de --luz. */
 .ar i{position:absolute;width:115vmax;height:115vmax;margin:-57.5vmax;will-change:translate;background:radial-gradient(closest-side,var(--luz),color-mix(in srgb,var(--luz) 52%,transparent) 42%,transparent)}
+/* Posição das quatro manchas. */
 .ar i:nth-child(1){left:8%;top:6%}
 .ar i:nth-child(2){left:94%;top:18%}
 .ar i:nth-child(3){left:18%;top:98%}
@@ -63,46 +94,69 @@ button{font:inherit;color:inherit}
 /* grão fino, como vidro jateado; também evita faixas no degradê */
 .ar::after{content:"";position:absolute;inset:0;opacity:.1;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E")}
 
+/* == 3. VIDRO == */
 /* Vidro: deixa a cor passar, desfoca o que está atrás e tem uma borda que acende perto do mouse. */
 .vidro{position:relative;border-radius:var(--raio);background:linear-gradient(140deg,#ffffff2e,#ffffff12 42%,#ffffff1f);box-shadow:inset 0 1px 0 #ffffff5c,inset 0 0 0 1px #ffffff24,0 26px 60px -30px #000a;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
 .claro .vidro{background:linear-gradient(140deg,#ffffffc4,#ffffff7a 45%,#ffffffa8);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffffb0,0 22px 50px -30px #1d2a3a73}
+/* Borda que acende perto do mouse. O JavaScript informa a posição em --mx e --my. */
 .vidro::after{content:"";position:absolute;inset:0;z-index:1;padding:1.5px;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),#fff,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .claro .vidro::after{background:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),#14171a8c,transparent)}
 
+/* == 4. MENU == */
 /* Menu sem moldura: só o nome e os links. Depois de rolar, um desfoque sem borda aparece atrás para o texto não se misturar com as fotos. */
 .topo{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;height:var(--topo);padding:0 var(--margem)}
 @supports (animation-timeline:scroll()){.topo{position:relative;top:auto}}
+/* O desfoque atrás do menu, que aparece depois de rolar a página. */
 .topo::before{content:"";position:absolute;inset:-120px 0 -28px;z-index:-1;opacity:0;pointer-events:none;background:color-mix(in srgb,var(--papel) 62%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
 .rolou .topo::before{opacity:1}
-.marca{font-weight:300;font-size:19px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+/* O nome "Tiago Carvalho", à esquerda. */
+.marca{margin-right:auto;font-weight:300;font-size:19px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
 .menu,.menu nav,.redes,.rodape nav{display:flex;align-items:center}
+/* Distância entre os links e os ícones das redes, e entre um link e outro. */
 .menu{gap:clamp(24px,3vw,48px)}
 .menu nav{gap:clamp(14px,1.7vw,26px)}
 .menu nav a,.rodape nav a{padding:10px 0;font-size:16px;text-decoration:none}
 :is(.menu,.rodape) nav a:hover,:is(.menu,.rodape) nav a[aria-current]{text-decoration:underline}
+/* Ícones das redes sociais. A área de toque é maior que o desenho, para acertar com o dedo. */
 .redes{gap:4px}
 .redes a{display:grid;place-items:center;width:36px;height:44px}
 .redes svg{width:20px;height:20px}
 .redes a:hover{opacity:.7}
+/* Botão de abrir o menu: só aparece em telas menores (parte 17). */
 .abre-menu{display:none}
+/* Troca de idioma, no canto direito: "pt" e "en". O idioma da página fica sublinhado, e o outro, mais apagado. */
+.idiomas{display:flex;gap:2px;margin-left:clamp(14px,1.8vw,28px)}
+.idiomas a{padding:10px 7px;font-size:16px;text-decoration:none;opacity:.72}
+.idiomas a:hover{opacity:1}
+.idiomas a[aria-current]{opacity:1;text-decoration:underline}
 
+/* == 5. TÍTULOS E BOTÕES == */
 /* títulos: português em cima, inglês menor embaixo, os dois no centro */
+/* .cabeca é o bloco de título de cada parte; gap é a distância entre o título e o subtítulo. */
 .cabeca{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 var(--margem) clamp(24px,3vw,44px);text-align:center}
 .cabeca h2{font-size:clamp(1.95rem,1.2rem + 2.3vw,3.3rem);line-height:1.08}
+/* Espaço acima do título quando ele é a primeira coisa da página. */
 .cabeca:first-child{padding-top:clamp(36px,6vw,96px)}
 .cabeca>:is(h1,h2){max-width:14em}
 .cabeca p{color:var(--fraco);font-size:clamp(.95rem,.9rem + .2vw,1.1rem)}
+/* .faixa é cada seção; o espaço entre uma e outra é --faixa. Na Home, um pouco menor. */
 .faixa{position:relative;padding-top:var(--faixa)}
 .p-index .faixa{padding-top:clamp(56px,6vw,92px)}
 .faixa>.cabeca:first-child{padding-top:0}
+/* .fecho é a linha do botão no fim de uma seção. */
 .fecho{padding:clamp(28px,4vw,56px) var(--margem) 0;text-align:center}
+/* Botão cheio: Comprar, Adquirir. No .fecho ele fica só com o contorno. */
 .botao{display:inline-block;padding:15px 28px;border:0;border-radius:26px;background:var(--tinta);color:var(--sobre);font-weight:300;font-size:16px;line-height:22px;text-align:center;text-decoration:none;cursor:pointer;transition:opacity .2s}
 .fecho .botao{background:none;color:var(--tinta);box-shadow:inset 0 0 0 1px currentColor}
 .botao:hover{opacity:.8}
 .botao:active{opacity:.65}
 
+/* == 6. ABERTURA DA HOME == */
 /* abertura: ocupa a tela com um mosaico de fotos deitadas e em pé, todas inteiras, correndo de ponta a ponta. */
+/* --nome é a altura da linha do título; --alto, a altura do mosaico: a tela menos o menu e essa linha.
+   Para o mosaico ficar mais baixo no celular, diminua 130vw. */
 .abertura{--vao-m:clamp(6px,.8vw,12px);--nome:72px;--alto:max(260px,min(130vw,calc(100vh - 102px - var(--nome))));--alto:max(260px,min(130vw,calc(100svh - 102px - var(--nome))))}
+/* A esteira é a janela por onde as fotos passam. "calma" é a versão parada, para quem pede menos movimento; "anda", a que corre. */
 .esteira{overflow-x:auto;scrollbar-width:none;touch-action:pan-y pinch-zoom}
 .esteira::-webkit-scrollbar{display:none}
 .calma .esteira{touch-action:auto}
@@ -114,39 +168,50 @@ button{font:inherit;color:inherit}
 .cheia{width:calc(var(--alto)*.66667)}
 .dupla{width:calc((var(--alto) - var(--vao-m))*.75)}
 .teto,.base{width:calc((var(--alto) - var(--vao-m)*.25)/1.41667)}
+/* Uma foto do mosaico, com os cantos arredondados. */
 .cena{position:relative;display:block;overflow:hidden;border-radius:12px}
 .cena.deitada{width:100%;aspect-ratio:3/2}
 .cena.em-pe{width:calc(50% - var(--vao-m)/2);aspect-ratio:2/3}
 .cheia .cena.em-pe{width:100%}
 .cena img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* Nome do quadro sobre a foto, ao passar o mouse. */
 .cena span{position:absolute;inset:auto 0 0;padding:40px 14px 11px;background:linear-gradient(transparent,#000000b3);color:#fff;font-size:15px;line-height:1.3;opacity:0}
 .cena:is(:hover,:focus-visible) span{opacity:1}
+/* Linha embaixo do mosaico: título em português, em inglês menor (.56em do tamanho dele) e o botão de pausa. */
 .nome{display:flex;align-items:center;justify-content:space-between;gap:20px;height:var(--nome);padding-inline:var(--margem)}
 .nome h1{display:flex;align-items:baseline;gap:4px .5em;font-size:clamp(1.7rem,1.4rem + 1.1vw,2.5rem);line-height:1.05;letter-spacing:-.02em}
 .nome h1 span{color:var(--fraco);font-size:.56em;letter-spacing:0}
+/* Botão redondo de pausar e retomar. */
 .pausa{flex:none;width:48px;height:48px;padding:15px;border:0;border-radius:50%;cursor:pointer}
 .pausa svg{display:block}
 .pausa[aria-pressed=true] .i-pausa,.pausa[aria-pressed=false] .i-toca{display:none}
 
+/* == 7. VÍDEOS == */
 /* vídeos: o primeiro ocupa o palco; os outros esperam embaixo e trocam de lugar com ele */
 .filmes{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,2.6vw,40px) var(--vao);padding:0 var(--margem)}
+/* O primeiro vídeo ocupa a largura toda. */
 .filme:first-child{grid-column:1/-1}
+/* Cantos arredondados das fotos do Fine Art, do P`E e do Portrait. */
 .linha figure,.trilho figure,.ensaios a{border-radius:12px;overflow:hidden}
 .video{border-radius:14px;position:relative;display:block;aspect-ratio:16/9;overflow:hidden}
 .video img{width:100%;height:100%;object-fit:cover;transition:scale 1.2s var(--suave)}
 .video:hover img{scale:1.025}
+/* Triângulo de play. */
 .video svg{position:absolute;left:18px;bottom:16px;width:26px;height:26px;color:#fff;filter:drop-shadow(0 1px 8px #000b)}
 .filme:first-child .video svg{left:28px;bottom:26px;width:44px;height:44px}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .filme h3{margin-top:12px;font-weight:300;font-size:18px;line-height:1.3}
 .filme:first-child h3{font-size:clamp(1.35rem,1rem + 1vw,1.9rem);letter-spacing:-.02em}
 
+/* == 8. CARROSSEL (P`E) == */
 /* carrossel: a foto do meio fica acesa, as vizinhas esperam na penumbra */
+/* --altura é a altura da foto em % da tela; o valor (82) está em scripts/paginas.mjs, na página pillarse. */
 .trilho{display:flex;gap:clamp(10px,1.6vw,28px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:calc(50vw - var(--altura)*.3334vh)}
 .trilho::-webkit-scrollbar{display:none}
 .trilho:focus-visible{outline-offset:-4px}
 .trilho figure{flex:none;height:calc(var(--altura)*1vh);aspect-ratio:var(--p);scroll-snap-align:center}
 .trilho img{width:100%;height:100%;object-fit:cover}
+/* Setas e contador embaixo das fotos. */
 .passar{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;margin:24px auto 0;padding:4px;border-radius:30px;font-variant-numeric:tabular-nums}
 .passar p{min-width:5.5em;text-align:center;color:var(--fraco)}
 .passar b{color:var(--tinta)}
@@ -154,17 +219,24 @@ button{font:inherit;color:inherit}
 .passar button:hover,.sala button:hover{opacity:.65}
 .passar svg,.sala svg{display:block;width:100%}
 
+/* As fotos que ainda estão longe não são baixadas. O JavaScript põe a classe "perto" quando elas se aproximam. */
 @media (scripting:enabled){:is(.cena,.trilho) img:not(.perto){display:none}}
 
+/* == 9. PAREDE DE FOTOS ==
+   Fine Art e ensaios. */
 /* parede de fotos: cada linha tem a altura ajustada para caber inteira na tela, sem cortar nada */
 .parede{display:grid;gap:var(--vao);padding:0 var(--margem)}
+/* 92vh é a altura máxima de uma linha: 92% da tela. --r é a soma das proporções das fotos da linha. */
 .linha{display:flex;gap:var(--vao);width:min(100%,calc(var(--r)*92vh));margin-inline:auto}
+/* Foto sozinha na linha ganha mais espaço em cima e embaixo. */
 .linha.so{margin-block:clamp(24px,6vw,96px)}
 .linha.so:first-child{margin-top:0}
 .linha figure{flex:calc(var(--p)*10) 1 0;min-width:0;aspect-ratio:var(--p)}
 .linha img{width:100%;height:100%;object-fit:cover}
+/* O link em volta de cada foto que abre em tela cheia. */
 .amplia,.copia{display:block;height:100%;cursor:zoom-in}
 
+/* == 10. TELA CHEIA == */
 /* foto em tela cheia */
 .sala{--tinta:#fff;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--cor,#111);color:#fff;transition:background-color .7s}
 .sala::backdrop{background:#000}
@@ -175,48 +247,63 @@ button{font:inherit;color:inherit}
 .sala .fechar{position:absolute;right:calc(var(--margem) - 14px);width:auto}
 .sala:focus{outline:0}
 
+/* == 11. PORTRAIT == */
 /* retratos: três painéis, e o que recebe o mouse se abre */
 .ensaios{display:flex;gap:var(--vao);height:max(520px,calc(100vh - 250px));padding:0 var(--margem)}
+/* Os painéis dividem a largura por igual; com o mouse em cima, um cresce 1.7 vez. */
 .ensaios a{position:relative;flex:1 1 0;min-width:0;overflow:hidden;color:#fff;text-decoration:none;transition:flex-grow .9s var(--suave)}
 .ensaios img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+/* Sombra embaixo, para o nome branco aparecer sobre qualquer foto. */
 .ensaios a::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(#0000,#0009)}
 .ensaios span{position:absolute;z-index:1;left:22px;bottom:18px;font-size:clamp(1.4rem,1rem + 1.2vw,2.1rem);line-height:1.1;letter-spacing:-.03em;white-space:nowrap}
 .ensaios a:focus-visible{outline-offset:-6px}
 @media (hover:hover){.ensaios a:hover{flex-grow:1.7}}
+/* Link "Próximo ensaio", no fim de cada ensaio. */
 .proximo{display:block;padding:var(--faixa) var(--margem) 0;font-size:clamp(2.15rem,1.2rem + 3.7vw,4.75rem);line-height:1.02;letter-spacing:-.04em;text-decoration:none}
 .proximo span{display:block;margin-bottom:12px;color:var(--fraco);font-size:17px;letter-spacing:0;line-height:1.5}
 .proximo:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
 
+/* == 12. POEMA E ABOUT ==
+   O poema do P`E. */
 .poema{padding:clamp(32px,4vw,64px) var(--margem) clamp(36px,4vw,60px);text-align:center}
 .poema blockquote{margin-top:clamp(20px,2vw,30px);font-weight:200;font-size:clamp(.95rem,.92rem + .12vw,1.05rem);line-height:1.7}
 .poema footer,.citacao footer{margin-top:20px;color:var(--fraco);font-size:16px}
 
+/* A frase que abre o About. */
 .citacao{padding:clamp(28px,4vw,64px) var(--margem) clamp(40px,5vw,80px);text-align:center}
 .citacao p{font-weight:200;font-size:clamp(1.35rem,1.1rem + 1.1vw,2.1rem);line-height:1.3;letter-spacing:-.015em;text-wrap:balance}
 .citacao footer{margin-top:12px}
+/* Foto de um lado e texto do outro. As páginas de venda também usam, na seção sobre o autor. */
 .sobre{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:6vw;padding:0 var(--margem)}
 /* moldura de vidro com respiro, como um passe-partout; a foto aparece inteira */
 .retrato{justify-self:center;width:min(100%,460px,calc(72vh*.6667 + 32px));margin:0;padding:clamp(12px,1.2vw,18px);border-radius:28px}
 .retrato img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px}
+/* O nome e a profissão. */
 .sobre h1{font-size:clamp(1.8rem,1.2rem + 2vw,3.2rem);text-transform:lowercase}
 .sobre h1::first-line{text-transform:capitalize}
 .sobre h2{margin:8px 0 28px;color:var(--fraco);font-size:clamp(1.15rem,1rem + .5vw,1.45rem);line-height:1.3;letter-spacing:-.01em}
 .sobre p{max-width:62ch}
 .sobre p+p{margin-top:1em}
 
+/* == 13. LOJA E PRODUTOS == */
 /* loja, produtos e a parte de venda da Home */
+/* .moldura é o espaço da foto do quadro; .livro, o da capa do e-book. */
 .moldura,.livro{position:relative;display:block;overflow:hidden}
 .moldura{border-radius:12px;background:#dcdfe24d}
 .moldura img{width:100%;height:100%;object-fit:cover;transition:scale 1.2s var(--suave)}
+/* Segunda foto do quadro, em outro ambiente: só aparece com o mouse (veja "hover" logo abaixo). */
 .moldura .segunda{display:none}
+/* Nome, preço e cartão dos produtos: os mesmos na Home e na loja. */
 :is(.quadros,.ebooks,.vitrine) :is(h2,h3){margin-top:14px;font-weight:300;font-size:18px;line-height:1.3;letter-spacing:-.01em}
 :is(.quadros,.ebooks,.vitrine) :is(h2,h3) a{text-decoration:none}
 :is(.quadros,.ebooks,.vitrine) article:hover :is(h2,h3) a{text-decoration:underline}
 :is(.quadros,.ebooks,.vitrine) p{color:var(--fraco)}
 :is(.quadros,.ebooks,.vitrine) article{min-width:0;padding:12px 12px 20px}
 :is(.quadros,.ebooks,.vitrine) article>:not(a:first-child){margin-inline:6px}
+/* A palavra "Promoção": verde claro nas páginas escuras, verde escuro nas claras. */
 .promo{white-space:nowrap;color:#a9f5cf}
 .claro .promo{color:#0b6a4f}
+/* Na Home: três quadros, o primeiro mais largo (1.62), e três e-books. */
 .quadros{display:grid;grid-template-columns:1.62fr 1fr 1fr;gap:var(--vao);padding:0 var(--margem)}
 .quadros article{display:flex;flex-direction:column}
 .quadros .moldura{height:clamp(360px,44vw,720px)}
@@ -226,6 +313,7 @@ button{font:inherit;color:inherit}
 :is(.ebooks,.de-livros) p{margin-bottom:auto}
 .livro{align-self:stretch;overflow:visible}
 .livro img{width:100%;transition:translate .7s var(--suave)}
+/* Só para quem usa mouse: a capa sobe um pouco, a foto cresce e o quadro mostra o segundo ambiente. */
 @media (hover:hover){
   .livro:hover img{translate:var(--x,0) -8px}
   .moldura:hover img:only-child{scale:1.02}
@@ -233,10 +321,13 @@ button{font:inherit;color:inherit}
   article:hover .segunda{opacity:1}
 }
 
+/* Todos, Fine Art e E-Books, no topo da loja. */
 .abas{display:flex;flex-wrap:wrap;gap:0 24px}
 .abas a{padding:10px 0;text-decoration:none}
 .abas a[aria-current],.abas a:hover{text-decoration:underline}
+/* Na loja: cinco e-books por linha. */
 .de-livros{grid-template-columns:repeat(5,1fr);gap:clamp(16px,2vw,36px);padding-bottom:var(--faixa)}
+/* Quadros em três colunas. De oito em oito, um ocupa o espaço de quatro, alternando o lado, para a página não ficar repetitiva. */
 .de-quadros{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;gap:clamp(28px,3vw,48px) var(--vao);padding:0 var(--margem) var(--faixa)}
 .de-quadros article{display:flex;flex-direction:column}
 .de-quadros .moldura{aspect-ratio:4/5}
@@ -244,36 +335,47 @@ button{font:inherit;color:inherit}
 .de-quadros article:nth-child(16n+9){grid-column:2/span 2}
 .de-quadros article:nth-child(8n+1) .moldura{flex:1;aspect-ratio:auto}
 
+/* O caminho "Store / nome do produto". */
 .migalhas{padding:22px var(--margem);color:var(--fraco);font-size:15px}
 .vitrine:last-child,.produto{padding-bottom:0!important}
+/* Página do produto: fotos à esquerda (1.6) e compra à direita (1). */
 .produto{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:clamp(32px,5vw,88px);align-items:start;padding:0 var(--margem) var(--faixa)}
 .de-livro{grid-template-columns:1fr 1fr}
 .galeria{display:grid;grid-template-columns:1fr 1fr;gap:var(--vao)}
 .galeria img{width:100%;height:100%;object-fit:cover;border-radius:14px}
 .de-quadro .galeria .amplia:first-child{grid-column:1/-1}
 .de-livro .galeria{grid-template-columns:1fr}
+/* O quadro de compra acompanha a rolagem no computador.
+   Ele para abaixo do menu e não encosta no topo da tela; por isso não causa faixa no iPhone. */
 .ficha{position:sticky;top:calc(var(--topo) + 10px);padding:clamp(20px,2.2vw,34px)}
 .ficha h1{font-size:clamp(2rem,1.3rem + 2.2vw,3.4rem)}
 .ficha .preco{margin:14px 0 26px;font-size:1.35rem;line-height:1.3}
 .ficha .botao{width:100%;padding-block:18px}
 .descricao{max-width:65ch;margin-bottom:28px}
 .descricao p+p,.descricao ul{margin-top:14px}
+/* Formulário do pedido de quadro. A letra de 17px evita que o iPhone aproxime a tela ao tocar no campo. */
 .compra{display:grid;gap:20px}
 .compra label{display:grid;gap:6px;font-weight:300;font-size:15px}
 .compra :is(select,input){width:100%;height:52px;padding:0 14px;border:1px solid #868d94;border-radius:12px;background:#fff;color:var(--tinta-preta);font:inherit;font-weight:300;font-size:17px}
 .compra :is(select,input):hover{border-color:var(--tinta-preta)}
 .nota{color:var(--fraco);font-size:15px}
 
+/* == 14. RODAPÉ == */
 .rodape{margin-top:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px 48px;padding:0 var(--margem) clamp(28px,4vw,52px)}
 main{padding-bottom:var(--faixa)}
 .rodape nav{flex-wrap:wrap;gap:0 22px}
 
+/* == 15. PÁGINAS DE VENDA, MODELO A ==
+   Os endereços principais (/cinema). O modelo B (/cinemab2) está na parte 16. */
 /* imagens recortadas: --x desconta a sombra, para a capa ficar no centro */
-:is(.livro,.venda,.de-livro .galeria) img{translate:var(--x,0)}
+:is(.livro,.venda,.modelo-b,.de-livro .galeria) img{translate:var(--x,0)}
 
+/* --lado é o respiro dos dois lados: de 30px (celular) a 180px. */
 /* páginas de venda e de tamanhos: tudo no centro, com respiro dos dois lados */
 .venda{--lado:max(var(--margem),clamp(30px,9vw,180px));text-align:center}
+/* 1120px é a largura máxima do conteúdo. */
 .venda :is(.destaque,.lados,.interior,.depoimentos,.folhas,.sobre,.intro){max-width:calc(1120px + var(--lado)*2);margin-inline:auto;padding-inline:var(--lado)}
+/* .painel é o quadro de vidro com texto dentro. */
 .painel{padding:clamp(26px,3vw,44px) clamp(22px,3vw,48px)}
 .painel h2,.interior h3{font-weight:200;font-size:clamp(1.45rem,1.15rem + 1vw,2.1rem);line-height:1.14;letter-spacing:-.03em;text-wrap:balance}
 .venda :is(p,li){text-wrap:pretty}
@@ -283,11 +385,13 @@ main{padding-bottom:var(--faixa)}
 /* no centro, a lista troca as bolinhas por um traço fino entre os itens */
 .venda li+li::before,.venda li>ul::before{content:"";display:block;width:14px;height:1px;margin:5px auto;background:currentColor;opacity:.4}
 .venda :is(h2,h3,p,ul)+:is(p,ul){margin-top:20px}
+/* Distância entre o menu e o primeiro título. */
 .venda>.faixa:first-child{padding-top:clamp(20px,2.6vw,40px)}
 .venda .cabeca{padding-inline:var(--lado)}
 .venda .cabeca p{margin-top:0}
 .venda .preco{font-size:clamp(1.3rem,1.1rem + .7vw,1.75rem);font-weight:200;line-height:1.3;letter-spacing:-.02em}
 .venda .promo{white-space:normal}
+/* Seção "destaque": título, imagem do produto e quadro de compra. */
 .destaque{display:grid;justify-items:center;gap:clamp(28px,3.4vw,52px)}
 .destaque figure{width:100%}
 /* --r é a proporção da imagem: com ela o espaço já fica reservado, e a página não pula quando a imagem chega */
@@ -296,30 +400,37 @@ main{padding-bottom:var(--faixa)}
 .destaque .painel{width:min(100%,680px);font-size:clamp(1.06rem,1rem + .3vw,1.25rem)}
 .destaque .painel h3{font-weight:300;font-size:1.25em}
 .destaque .botao{display:block;margin-top:28px;padding-block:18px}
+/* Seções "lados", "pontos" e "cartoes": quadros lado a lado, cada um com pelo menos 280px; os que não cabem descem. */
 .lados{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(12px,1.4vw,20px)}
 .ponto{display:grid;place-items:center;margin:0!important;font-size:clamp(1.15rem,1rem + .6vw,1.45rem);line-height:1.3;text-wrap:balance}
 .venda .intro{max-width:calc(68ch + var(--lado)*2);padding-bottom:clamp(24px,3vw,44px)}
 .venda .lados+.intro{padding-block:clamp(24px,3vw,44px) 0}
+/* Cartões dos papéis, na página de tamanhos. */
 .cartao img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px}
 .cartao h3{margin-top:16px;font-weight:300;font-size:18px}
+/* Seção "interior": as páginas do e-book e o texto de cada uma. */
 .interior{display:grid;gap:clamp(56px,6.5vw,104px)}
 .interior article{display:grid;justify-items:center;gap:clamp(22px,2.6vw,36px)}
 .interior .texto{max-width:68ch}
 .paginas{display:flex;justify-content:center;gap:clamp(8px,1.4vw,20px);width:min(100%,780px)}
 .paginas img{min-width:0;width:calc(50% - 10px);border-radius:12px}
 .paginas img:only-child{width:min(100%,560px,66vh*var(--r))}
+/* Seção "depoimentos": --por é quantos ficam por linha. */
 .depoimentos{--por:3;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,1.4vw,20px)}
 .de-dois{--por:2}
 .depoimentos blockquote{display:flex;flex:0 1 calc((100% - clamp(12px,1.4vw,20px)*(var(--por) - 1))/var(--por));flex-direction:column;justify-content:space-between;gap:22px}
 .depoimentos footer{color:var(--fraco);font-size:15px}
+/* Seção "folhas": fileira de fotos pequenas. */
 .folhas{display:flex;justify-content:center;gap:var(--vao)}
 .folhas img{flex:1 1 0;min-width:0;border-radius:12px}
+/* Seção "autor": o bloco do About, em uma coluna só. */
 .venda .sobre{grid-template-columns:1fr;justify-items:center;gap:clamp(28px,3.4vw,52px)}
 .venda .sobre h2{margin:0 0 24px;color:inherit;font-size:clamp(1.8rem,1.2rem + 2vw,3.2rem);line-height:1.08;letter-spacing:-.035em}
 .venda .sobre p{margin-inline:auto}
 .venda .sobre .botao{margin-top:28px}
 .venda .fecho{padding-inline:var(--lado)}
 .venda .fecho .preco+.botao{margin-top:20px}
+/* Seção "perguntas": cada pergunta abre a resposta. O sinal + vira – quando aberta. */
 .perguntas{width:min(100% - var(--lado)*2,820px);margin-inline:auto;padding-block:10px}
 details{padding:18px 0}
 details+details{border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}
@@ -329,10 +440,147 @@ summary::after{content:"+";font-size:1.3em;line-height:.9}
 details[open] summary::after{content:"–"}
 details p{margin:14px auto 0;max-width:60ch}
 
+/* == 16. PÁGINAS DE VENDA, MODELO B ==
+   Os endereços com final b2 (/cinemab2), para testar anúncios. Mesmos textos do modelo A, outro desenho:
+   fundo claro, texto à esquerda, linhas finas no lugar dos vidros e placas com as cores da capa.
+   As classes daqui começam com "b-" e não mexem no resto do site. */
+.modelo-b{--lado:max(var(--margem),calc(50vw - 700px));--entre:clamp(88px,11vw,176px);--col:clamp(28px,5vw,88px);padding-inline:var(--lado)}
+.modelo-b>section+section{margin-top:var(--entre)}
+.modelo-b :is(p,li){text-wrap:pretty}
+.modelo-b :is(p,ul)+:is(p,ul){margin-top:18px}
+.modelo-b h2{font-size:clamp(2rem,1.2rem + 2.6vw,3.7rem);line-height:1.05}
+.modelo-b .b-grande{max-width:15em;font-size:clamp(2.2rem,1.2rem + 3.8vw,5rem);line-height:1}
+.modelo-b .preco{font-weight:200;font-size:clamp(1.55rem,1.2rem + 1.2vw,2.3rem);line-height:1.2;letter-spacing:-.025em}
+.modelo-b .promo{margin-top:16px}
+.modelo-b .nota{margin-top:6px}
+.modelo-b .botao{padding:19px 34px;border-radius:32px;font-size:17px}
+/* As listas viram linhas separadas por um fio. */
+.modelo-b ul{margin:0;padding:0;list-style:none}
+.b-texto{max-width:66ch}
+.b-texto>*+ul,.b-texto ul+*{margin-top:26px!important}
+.b-texto li{padding:13px 0;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.b-texto li li{padding:7px 0;border:0}
+.b-texto li>ul{margin-top:4px!important}
+/* Placa: a superfície de cor. As cores chegam da capa do e-book (scripts/vendas.mjs). */
+.placa{--tinta:#fff;--sobre:#14171a;--fraco:#ffffffd9;border-radius:clamp(20px,2.4vw,36px);color:#fff;background:radial-gradient(80% 90% at 78% 12%,var(--c1),transparent),radial-gradient(90% 100% at 12% 100%,var(--c2),transparent),var(--c0)}
+.placa .promo{color:#a9f5cf}
+
+/* Abertura: título e compra à esquerda, o livro na placa à direita. Ocupa a altura da tela. */
+.b-abertura{display:grid;grid-template:"titulo palco" auto "compra palco" 1fr/minmax(0,1fr) minmax(0,1.12fr);column-gap:var(--col);min-height:min(860px,calc(100vh - var(--topo) - 28px));padding-top:8px}
+.b-titulo{grid-area:titulo;padding-top:clamp(12px,5vh,72px)}
+.b-titulo h1{font-size:clamp(2.7rem,1.2rem + 4.1vw,5.5rem);line-height:.98}
+.b-titulo p{max-width:30em;margin-top:22px;font-size:clamp(1.1rem,1rem + .5vw,1.4rem);line-height:1.4}
+.b-abertura .b-compra{grid-area:compra;align-self:end;max-width:33em;padding:36px 0 clamp(8px,3vh,36px)}
+.b-abertura .preco{margin-top:22px}
+.b-abertura .botao{margin-top:22px}
+.b-palco{grid-area:palco;display:grid;place-items:center;overflow:hidden;padding:clamp(20px,3vw,48px)}
+/* --r é a proporção da imagem: reserva o espaço antes de ela chegar */
+.b-palco img{width:min(100%,64vh*var(--r))}
+
+/* O problema: título de um lado e texto do outro. A resposta repete o desenho dentro da placa. */
+.b-lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:28px var(--col);align-items:start}
+.modelo-b>.b-lado.placa{margin-top:clamp(56px,7vw,112px)}
+.b-lado.placa,.b-oferta{padding:clamp(32px,6vw,96px) clamp(24px,5vw,80px)}
+
+/* Capítulos: imagem grande e texto, trocando de lado. */
+.b-interior,.b-capitulo{display:grid;gap:clamp(64px,8vw,128px)}
+.b-interior>.botao{justify-self:start}
+.b-capitulo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px var(--col);align-items:center}
+.b-capitulo:nth-of-type(even):not(.so-texto){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.b-capitulo:nth-of-type(even):not(.so-texto)>:first-child{order:1}
+.b-capitulo h3{margin-bottom:18px;font-weight:200;font-size:clamp(1.6rem,1.2rem + 1.4vw,2.5rem);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
+.b-folha{display:grid;place-items:center}
+.b-folha img{width:min(100%,74vh*var(--r));border-radius:12px}
+/* Livros recortados: a sombra some aos poucos, sem mostrar a borda da imagem no fundo claro. */
+.recorte img,.b-fim>img{border-radius:0;-webkit-mask:linear-gradient(90deg,#000 90%,transparent),linear-gradient(#000 88%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 90%,transparent) intersect,linear-gradient(#000 88%,transparent)}
+/* Duas páginas juntas, como um livro aberto, com a sombra da dobra no meio. */
+.b-aberto{position:relative;display:flex;border-radius:8px;overflow:hidden;box-shadow:0 34px 60px -34px #14171a99}
+.b-aberto img{flex:1 1 0;min-width:0;aspect-ratio:1190/1684;object-fit:cover}
+.b-aberto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 42%,#0005 49.6%,#0009 50%,#0003 50.6%,transparent 57%)}
+/* Capítulo sem imagem: o título cresce e ocupa o lugar dela. */
+.so-texto h3{font-size:clamp(2rem,1.2rem + 2.6vw,3.7rem)}
+.b-capitulo.so-texto{grid-template-columns:1fr}
+.so-texto .b-texto{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px var(--col);max-width:none}
+
+/* Pacote: três frases em letra grande, separadas por fios. */
+.b-pontos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(32px,4vw,64px) var(--col)}
+.b-pontos>:is(h2,ul){grid-column:1/-1}
+.b-pontos>.b-texto{grid-column:2;margin:0;font-size:1.1em}
+.b-pontos li{padding:clamp(16px,1.8vw,28px) 0;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);font-weight:200;font-size:clamp(1.4rem,1rem + 1.9vw,2.9rem);line-height:1.12;letter-spacing:-.03em}
+.b-pontos .b-compra{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:20px 40px}
+.b-pontos .b-compra>*{margin:0}
+
+/* Comentários: o primeiro em letra grande, os outros em colunas. */
+.b-depoimentos{display:flex;flex-wrap:wrap;gap:clamp(36px,4vw,64px) var(--col)}
+.b-depoimentos>:is(h2,h2+blockquote){flex:1 0 100%}
+.b-depoimentos blockquote{flex:1 1 280px;padding-top:20px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.b-depoimentos h2+blockquote{padding:0;border:0}
+/* Com cinco comentários, os quatro menores ficam dois a dois. */
+.b-depoimentos blockquote:nth-of-type(1):nth-last-of-type(5)~blockquote{flex-basis:38%;min-width:min(100%,280px)}
+.b-depoimentos h2+blockquote p{max-width:27em;font-weight:200;font-size:clamp(1.45rem,1.1rem + 1.7vw,2.7rem);line-height:1.2;letter-spacing:-.025em}
+.b-depoimentos footer{margin-top:16px;color:var(--fraco);font-size:15px}
+
+/* Workshops: cinco fotos em degraus. */
+.b-folhas>div{display:flex;align-items:flex-start;gap:var(--vao);margin-top:clamp(32px,4vw,64px)}
+.b-folhas img{flex:1 1 0;min-width:0;border-radius:12px}
+.b-folhas img:nth-child(even){margin-top:clamp(28px,5vw,80px)}
+
+/* Autor: a foto começa na borda esquerda da tela. */
+.b-autor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px var(--col);align-items:center}
+.b-autor>img{width:calc(100% + var(--lado));max-width:none;height:min(92vh,900px);margin-left:calc(var(--lado)*-1);object-fit:cover;object-position:50% 30%;border-radius:0 28px 28px 0}
+.b-autor h2{margin-bottom:26px}
+.b-autor .botao{margin-top:32px}
+
+/* Oferta: preço grande na placa; o livro passa um pouco da borda de cima. */
+.b-oferta{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:40px var(--col);align-items:center}
+.b-oferta h2+p{margin-top:12px;font-size:1.1em}
+.b-oferta .preco{margin-top:clamp(28px,3vw,48px);font-size:clamp(1.9rem,1.2rem + 2.3vw,3.4rem);line-height:1.08}
+.b-oferta .botao{margin-top:30px}
+.b-garantia{max-width:52ch;margin-top:32px;padding-top:20px;border-top:1px solid #ffffff4d}
+.b-oferta>img{align-self:start;justify-self:center;width:min(100%,62vh*var(--r));margin-top:calc(clamp(32px,6vw,96px)*-1 - 56px)}
+
+/* Perguntas: título à esquerda, respostas à direita. */
+.b-perguntas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:24px var(--col)}
+.b-perguntas details:first-child{padding-top:6px}
+.b-perguntas summary{grid-template-columns:1fr auto;justify-items:start;align-items:center;gap:24px}
+.b-perguntas details p{margin-inline:0}
+
+/* Fechamento: as frases em letra grande e o livro ao lado. */
+.b-fim{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:40px var(--col);align-items:center}
+.b-fim ul{margin-top:28px!important}
+.b-fim li{padding:13px 0;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);font-size:clamp(1.1rem,1rem + .5vw,1.4rem);line-height:1.35}
+.b-fim .botao{margin-top:24px}
+.b-fim>img{justify-self:center;width:min(100%,58vh*var(--r))}
+
+/* Tablet e celular: uma coluna. A ordem na abertura é título, livro e compra. */
+@media (max-width:1023px){
+  .b-abertura{grid-template:"titulo" "palco" "compra"/minmax(0,1fr);row-gap:28px;min-height:0;padding-top:0}
+  .b-palco img{width:min(100%,38vh*var(--r))}
+  .b-abertura .b-compra{padding:0}
+  .modelo-b :is(.b-lado,.b-pontos,.b-autor,.b-oferta,.b-perguntas,.b-fim,.b-capitulo,.so-texto .b-texto){grid-template-columns:minmax(0,1fr)!important}
+  .modelo-b .b-capitulo>:first-child{order:0!important}
+  .b-pontos>.b-texto{grid-column:1}
+  .b-autor>img{width:calc(100% + var(--lado)*2);height:auto;aspect-ratio:4/5;border-radius:0}
+  .b-oferta>img{order:-1;width:min(88%,36vh*var(--r));margin-top:calc(clamp(32px,6vw,96px)*-2.2)}
+  .modelo-b>.b-oferta{margin-top:calc(var(--entre) + 40px)}
+  .b-fim>img{width:min(88%,40vh*var(--r))}
+}
+@media (max-width:767px){
+  .modelo-b .botao{display:block}
+  .b-interior>.botao{justify-self:stretch}
+  .b-pontos .b-compra{display:block}
+  .b-pontos .b-compra .botao{margin-top:18px}
+  /* as fotos dos workshops passam para o lado com o dedo */
+  .b-folhas>div{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado)}
+  .b-folhas img{flex:none;width:58vw}
+}
+
+/* == 17. TELAS MENORES ==
+   Até 1023px (tablet e celular): o menu vira o botão de dois traços e abre em tela cheia.
+   Ele passa 160px de cada lado da tela para cobrir também as barras do Safari. */
 @media (max-width:1023px){
   .abre-menu{display:flex;flex-direction:column;justify-content:center;gap:8px;width:44px;height:44px;margin-right:-6px;padding:0 6px;border:0;background:none;cursor:pointer;position:relative;z-index:21}
   .abre-menu span{width:32px;height:2px;background:currentColor}
-  .abre-menu span:nth-child(2){display:none}
   .menu{position:absolute;inset:-160px 0 auto;z-index:20;display:none;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:32px;height:calc(100vh + 320px);height:calc(100dvh + 320px);padding:256px calc(var(--margem) + 12px) 200px;background:color-mix(in srgb,var(--papel) 72%,transparent);-webkit-backdrop-filter:blur(34px) saturate(1.6);backdrop-filter:blur(34px) saturate(1.6);overflow:auto}
   .menu nav{flex-direction:column;align-items:flex-start;gap:4px}
   .menu nav a{padding:4px 0;font-size:clamp(2.2rem,11vw,3.4rem);line-height:1.1;letter-spacing:-.04em}
@@ -345,19 +593,26 @@ details p{margin:14px auto 0;max-width:60ch}
   .menu-aberto .topo{z-index:20;translate:none!important}
   .menu-aberto .topo::before{opacity:0}
   .menu-aberto .menu{display:flex}
-  .menu-aberto .marca{position:relative;z-index:21}
+  /* No celular, a troca de idioma fica ao lado do botão do menu e continua à vista com ele aberto. */
+  .abre-menu{order:1}
+  .idiomas{margin:0 14px 0 0}
+  .menu-aberto :is(.marca,.idiomas){position:relative;z-index:21}
+  /* Os dois traços giram e formam o X de fechar. */
   .menu-aberto .abre-menu span{position:absolute;rotate:45deg}
   .menu-aberto .abre-menu span:last-child{rotate:-45deg}
   .de-livros{grid-template-columns:repeat(3,1fr)}
   .rodape{grid-template-columns:1fr;gap:20px}
 }
+/* Até 767px (celular). Aqui ficam só as diferenças em relação ao computador. */
 @media (max-width:767px){
   :root{--raio:18px}
   .filmes{grid-template-columns:1fr 1fr}
   .filme:last-child{grid-column:1/-1}
   .filme:first-child .video svg{left:16px;bottom:14px;width:32px;height:32px}
+  /* P`E: a foto ocupa 76% da largura, e aparece um pedaço das vizinhas. */
   .trilho{padding-inline:12vw}
   .trilho figure{width:76vw;height:auto}
+  /* Paredes de fotos: as em pé ficam de duas em duas; as deitadas, uma por linha. */
   .linha{flex-wrap:wrap;align-items:center;width:100%}
   .linha .em-pe{flex-basis:calc(50% - var(--vao))}
   .linha .deitada,.linha.so .em-pe{flex-basis:100%}
@@ -369,16 +624,19 @@ details p{margin:14px auto 0;max-width:60ch}
   .quadros article:first-child{grid-column:1/-1}
   .quadros .moldura{height:auto;aspect-ratio:4/5}
   .nome h1{flex-direction:column}
+  /* E-books da Home: um embaixo do outro, no centro, com até 300px. */
   .ebooks{grid-template-columns:min(78%,300px);justify-content:center;gap:28px}
   .de-livros{grid-template-columns:1fr 1fr;row-gap:36px}
   .de-livros .botao{padding-inline:16px}
   .vitrine :is(h2,h3){overflow-wrap:anywhere;hyphens:auto;font-size:17px}
+  /* Loja: dois quadros por linha e, de doze em doze, um na largura toda. */
   .de-quadros{grid-template-columns:1fr 1fr}
   .de-quadros article:nth-child(n){grid-area:auto}
   .de-quadros article:nth-child(12n+1){grid-column:1/-1}
   .de-quadros article:nth-child(n) .moldura{flex:none;aspect-ratio:4/5}
   .produto{grid-template-columns:1fr;gap:28px}
   .ficha{position:static}
+  /* Fotos do produto: passam para o lado com o dedo. */
   .galeria{display:flex!important;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--margem)*-1);padding-inline:var(--margem);scroll-padding-inline:var(--margem);scrollbar-width:none}
   .galeria .amplia{flex:none;width:88%;scroll-snap-align:start}
   .galeria .amplia:only-child{width:100%}
@@ -388,26 +646,40 @@ details p{margin:14px auto 0;max-width:60ch}
   .folhas img{flex:0 1 calc(50% - var(--vao))}
 }
 
+/* == 18. MOVIMENTOS ==
+   Só valem para quem não pediu "reduzir movimento" no aparelho. O tempo está em segundos: número maior, movimento mais lento. */
 @media (prefers-reduced-motion:no-preference){
+  /* Passagem suave de uma página para outra. */
   @view-transition{navigation:auto}
   ::view-transition-group(*){animation-duration:.6s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
+  /* Troca de cor do fundo. */
   body,.ceu,.ceu::before,.ceu::after{transition:background-color 1.4s ease-out}
+  /* As manchas passeiam devagar, cada uma no seu tempo, para nunca repetirem o mesmo desenho. */
   .ar i{transition:--luz 1.6s ease-out;animation:passeia 26s ease-in-out infinite alternate}
   .ar i:nth-child(2){animation-duration:33s;animation-direction:alternate-reverse}
   .ar i:nth-child(3){animation-duration:38s}
   .ar i:nth-child(4){animation-duration:29s;animation-direction:alternate-reverse}
   .ar i:nth-child(5){animation:none}
+  /* O menu sai quando a página desce. */
   .topo{transition:translate .45s var(--suave)}
   .cena span{transition:opacity .25s ease-out}
   .topo::before{transition:opacity .35s ease-out}
   .topo.fora:not(:focus-within){translate:0 -230px}
+  /* P`E: a foto do meio fica acesa e as vizinhas, apagadas (.38) e menores (.92). */
   .trilho{scroll-behavior:smooth}
   .com-js .trilho figure{opacity:.38;scale:.92;transition:opacity .7s ease-out,scale .9s var(--suave)}
   .com-js .trilho .atual{opacity:1;scale:1}
   .sala .tela img{animation:revela .55s ease-out}
+  /* Modelo B: ao abrir, a placa se estende e o livro sobe para o lugar. */
+  .b-palco{animation:estende 1.1s var(--suave)}
+  .b-palco img{animation:sobe 1.4s var(--suave)}
 }
+/* O caminho das manchas e a entrada da foto em tela cheia. */
 @keyframes passeia{from{transform:translate(-7vmax,-5vmax) scale(.9)}to{transform:translate(8vmax,6vmax) scale(1.12)}}
+@keyframes estende{from{clip-path:inset(0 0 0 34% round 36px)}to{clip-path:inset(0 round 36px)}}
+@keyframes sobe{from{transform:translateY(12%) rotate(3deg)}}
 @keyframes revela{from{opacity:0;filter:brightness(1.35)}}
+/* Quem pede menos movimento ou menos transparência no aparelho recebe o site parado e com fundos lisos. */
 @media (prefers-reduced-motion:reduce){*,::before,::after{transition-duration:.01ms!important}}
 @media (prefers-reduced-transparency:reduce){.vidro,.topo::before{background:var(--papel);-webkit-backdrop-filter:none;backdrop-filter:none}}
