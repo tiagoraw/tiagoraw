@@ -1,13 +1,14 @@
 // COMPORTAMENTO DO SITE: tudo o que se mexe ou responde ao mouse, ao dedo e ao teclado.
-// Ordem: 1. menu  2. cor do fundo  3. luz que segue a pessoa  4. menu que se esconde  5. baixar fotos aos poucos
-//        6. abertura da Home  7. vídeos  8. carrossel do P`E  9. foto em tela cheia  10. pedido de quadros
-//        11. folhear o e-book  12. clique em comprar.
-// As páginas funcionam sem este arquivo: ele só acrescenta movimento e conforto. O visual fica em site.css.
+// Os arquivos desta pasta são juntados em um só (site.js), na ordem dos números. Por isso, um pode usar o que os anteriores criaram.
+// As páginas funcionam sem JavaScript: ele só acrescenta movimento e conforto. O visual fica na pasta estilo/.
 const raiz = document.documentElement;
 // Escolhe o texto pela língua da página: em('português', 'inglês').
 const em = (pt, en) => raiz.lang === 'en' ? en : pt;
 
-// ========== 1. MENU ==========
+// Verdadeiro quando a pessoa pediu "reduzir movimento" no aparelho: nada se mexe sozinho.
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ========== MENU ==========
 // Em telas menores, o botão abre e fecha o menu. A tecla Esc também fecha.
 const abre = document.querySelector('.abre-menu');
 if (abre) {
@@ -18,14 +19,12 @@ if (abre) {
   matchMedia('(min-width: 1024px)').addEventListener('change', () => menu(false));
 }
 
-// Verdadeiro quando a pessoa pediu "reduzir movimento" no aparelho: nada se mexe sozinho.
-const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 raiz.classList.add('com-js'); // avisa o CSS que o JavaScript está funcionando
 
-// ========== 2. COR DO FUNDO ==========
+// ========== COR DO FUNDO ==========
 // O fundo da página assume a cor da foto que está no meio da tela.
 const luzes = [...document.querySelectorAll('.ar i')];
-// Recebe as cores "base mancha mancha..." (feitas em scripts/fotos.mjs) e pinta o fundo.
+// Recebe as cores "base mancha mancha..." (feitas em scripts/apoio/fotos.mjs) e pinta o fundo.
 const pintar = lista => {
   const [base, ...cores] = lista.split(' ');
   document.body.style.setProperty('--sala', base);
@@ -44,7 +43,7 @@ const mudarCor = (lugar, cor) => { lugar.dataset.sala = cor; if (naFrente === lu
 // Na loja, o produto em que a pessoa está tinge o ambiente.
 document.querySelectorAll('[data-tom]').forEach(x => ['pointerenter', 'focusin'].forEach(e => x.addEventListener(e, () => pintar(x.dataset.tom))));
 
-// ========== 3. LUZ QUE SEGUE A PESSOA ==========
+// ========== LUZ QUE SEGUE A PESSOA ==========
 // A luz segue o mouse ou o dedo com um pequeno atraso, e as manchas se deslocam em profundidades diferentes.
 {
   // vidros: os painéis visíveis. alvo: onde está o mouse. luz: onde a luz está agora, a caminho do alvo.
@@ -78,7 +77,7 @@ document.querySelectorAll('[data-tom]').forEach(x => ['pointerenter', 'focusin']
   passo();
 }
 
-// ========== 4. MENU QUE SE ESCONDE ==========
+// ========== MENU QUE SE ESCONDE ==========
 // O menu sai da frente quando a página desce e volta quando ela sobe.
 const topo = document.querySelector('.topo'), abertura = document.querySelector('.abertura');
 if (topo) {
@@ -92,7 +91,7 @@ if (topo) {
   addEventListener('scroll', rolar, { passive: true }); rolar();
 }
 
-// ========== 5. BAIXAR FOTOS AOS POUCOS ==========
+// ========== BAIXAR FOTOS AOS POUCOS ==========
 // Nas fileiras que andam para o lado, cada foto só é baixada quando está perto de aparecer (o CSS esconde as outras).
 // "total" é quantas fotos existem sem as cópias: a cópia e a verdadeira aparecem juntas. "antes" adianta também as anteriores, para quem arrasta para trás.
 function baixarPerto(fileira, itens, total, antes = 0) {
@@ -105,7 +104,7 @@ function baixarPerto(fileira, itens, total, antes = 0) {
   itens.forEach(x => olho.observe(x));
 }
 
-// ========== 6. ABERTURA DA HOME ==========
+// ========== ABERTURA DA HOME ==========
 // As fotos correm sem parar, a pessoa pode arrastar, e o fundo acompanha a foto do meio.
 // Com movimento reduzido no aparelho, vira uma fileira parada que rola com o dedo.
 if (abertura && calmo) {
@@ -161,7 +160,7 @@ if (abertura && !calmo) {
   pausa.addEventListener('click', () => { parado = !parado; impulso = 0; mostrar(); });
 }
 
-// ========== 7. VÍDEOS ==========
+// ========== VÍDEOS ==========
 // O player do YouTube só carrega quando a pessoa clica. O vídeo escolhido troca de lugar com o do palco.
 const capas = new WeakMap(); // guarda a capa de cada vídeo, para voltar quando outro ocupa o palco
 document.querySelectorAll('[data-youtube]').forEach(v => v.addEventListener('click', e => {
@@ -192,7 +191,7 @@ document.querySelectorAll('[data-youtube]').forEach(v => v.addEventListener('cli
   else { trocar(); tocar(); }
 }));
 
-// ========== 8. CARROSSEL DO P`E ==========
+// ========== CARROSSEL DO P`E ==========
 // O carrossel dá a volta: antes da primeira foto aparece a última, e depois da última, a primeira.
 // As pontas são cópias; quando a rolagem para em uma delas, a fileira volta para a foto verdadeira sem ninguém notar.
 document.querySelectorAll('.carrossel').forEach(c => {
@@ -252,7 +251,7 @@ document.querySelectorAll('.carrossel').forEach(c => {
   t.addEventListener('focusin', e => { const n = todas.indexOf(e.target.closest('figure')); if (n >= 0 && e.target.matches(':focus-visible')) ir(n); });
 });
 
-// ========== 9. FOTO EM TELA CHEIA ==========
+// ========== FOTO EM TELA CHEIA ==========
 // Com setas, teclado e dedo. As setas passam pelas fotos do mesmo grupo.
 const grupos = '.parede, .trilho, .galeria, .miolo';
 if (document.querySelector('.amplia') && window.HTMLDialogElement) {
@@ -304,7 +303,7 @@ if (document.querySelector('.amplia') && window.HTMLDialogElement) {
   });
 }
 
-// ========== 10. PEDIDO DE QUADROS ==========
+// ========== PEDIDO DE QUADROS ==========
 // O preço acompanha o tamanho e o papel escolhidos.
 document.querySelectorAll('.compra').forEach(f => {
   const preco = f.parentElement.querySelector('.preco'), inicial = preco.innerHTML;
@@ -327,7 +326,7 @@ document.querySelectorAll('.compra').forEach(f => {
   });
 });
 
-// ========== 11. FOLHEAR O E-BOOK ==========
+// ========== FOLHEAR O E-BOOK ==========
 // Transforma a fileira de páginas em um livro. No computador, duas páginas lado a lado; no celular (ou em livro deitado), uma por vez.
 // Vira com um toque na página, arrastando, pelas setas da tela ou do teclado.
 document.querySelectorAll('.livreto').forEach(l => {
@@ -368,7 +367,7 @@ document.querySelectorAll('.livreto').forEach(l => {
 
   ant.addEventListener('click', () => virar(-1));
   prox.addEventListener('click', () => virar(1));
-  // Ampliar abre em tela cheia a página que está à vista (parte 9).
+  // Ampliar abre em tela cheia a página que está à vista (09-tela-cheia.js).
   ampliar.addEventListener('click', () => folhas.filter((f, i) => aVista(i) && f.querySelector('.amplia')).pop()?.querySelector('.amplia').click());
   l.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); virar(d); } });
   // Dedo ou mouse: arrastar mais de 40px vira; um toque vira para o lado tocado.
@@ -398,7 +397,7 @@ document.querySelectorAll('.estante').forEach(a => {
   a.hidden = false; abrir(0);
 });
 
-// ========== 12. CLIQUE EM COMPRAR ==========
+// ========== CLIQUE EM COMPRAR ==========
 // Avisa o Google Analytics e o Pixel da Meta quando alguém vai para o pagamento, para os anúncios procurarem quem compra.
 // Só funciona em tiagoraw.com: nos testes do computador, a medição está desligada.
 document.addEventListener('click', e => {
