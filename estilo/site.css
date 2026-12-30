@@ -14,6 +14,8 @@
 *{box-sizing:border-box}
 html{overflow-x:clip;-webkit-text-size-adjust:100%;scrollbar-color:#8a8f94 transparent}
 body{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;margin:0;font:300 17px/1.55 var(--fonte);background-color:var(--papel);color:var(--tinta);accent-color:currentColor}
+/* A cor lisa que o Safari pinta atrás da barra de endereço, no fim da página, é a do body: ela é a média do céu, para não virar uma faixa. */
+body{--beira:color-mix(in srgb,var(--papel) 42%,var(--tom,var(--papel)));background-color:var(--beira,var(--papel))}
 /* A sala: o fundo assume a cor da foto que está na frente (o JavaScript troca --sala conforme a página anda). */
 .escuro{--papel:var(--sala,#111315);--tinta:#fff;--sobre:#14171a;--fraco:#ffffffd9}
 .claro{--papel:var(--papel-claro);--tinta:var(--tinta-preta);--sobre:#fff;--fraco:#4a5056}
@@ -34,18 +36,20 @@ button{font:inherit;color:inherit}
 
 /* O ar: manchas de luz com as cores da foto da vez. Elas passeiam sozinhas e acompanham o mouse, o dedo e a rolagem. */
 @property --luz{syntax:"<color>";inherits:false;initial-value:#333}
-.ceu{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
+.ceu{background-color:var(--papel);position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
 .ar{position:fixed;inset:0;overflow:hidden}
 /* IMPORTANTE (iPhone, Safari 26 ou mais novo): nada que encoste no topo ou na base da tela pode ser position:fixed nem sticky.
    Quando é, o Safari pinta faixas sólidas atrás da Dynamic Island e da barra de endereço.
    Por isso o ar e o menu ficam soltos na página, e o próprio navegador os desloca junto com a rolagem: a cada 1px rolado, 1px de deslocamento.
    O ar passa 120px de cada lado para também aparecer atrás das barras. Navegadores sem esse recurso continuam com fixed e sticky. */
 @supports (animation-timeline:scroll()){
-  .ar{position:absolute;inset:-120px 0 auto;height:calc(100vh + 240px);height:calc(100lvh + 240px)}
+  .ar{position:absolute;inset:-120px 0 auto;height:calc(100vh + 240px);height:calc(100lvh + 240px);overflow:visible}
+  /* sem corte: se o celular atrasar numa rolagem rápida, as manchas se apagam aos poucos, em vez de deixar uma faixa lisa */
+  .ceu .ar::after{inset:-70vh 0}
   .ar,.topo{animation:segue 1s linear both;animation-timeline:scroll(root);animation-range:0px 100000px}
   /* No começo e no fim da página, o ar se desfaz na cor lisa que o Safari mostra além da borda. */
-  .ceu::before,.ceu::after{content:"";position:absolute;inset:0 0 auto;z-index:1;height:150px;background-color:var(--papel);-webkit-mask:linear-gradient(#000,#0009 30%,#0003 70%,transparent);mask:linear-gradient(#000,#0009 30%,#0003 70%,transparent)}
-  .ceu::after{inset:auto 0 0;rotate:180deg}
+  .ceu::before,.ceu::after{content:"";position:absolute;inset:0 0 auto;z-index:1;height:150px;background-color:var(--beira);-webkit-mask:linear-gradient(#000,#0009 30%,#0003 70%,transparent);mask:linear-gradient(#000,#0009 30%,#0003 70%,transparent)}
+  .ceu::after{inset:auto 0 0;height:320px;rotate:180deg;-webkit-mask:linear-gradient(#000,#000b 25%,#0005 60%,transparent);mask:linear-gradient(#000,#000b 25%,#0005 60%,transparent)}
 }
 @keyframes segue{to{transform:translate3d(0,100000px,0)}}
 .ar i{position:absolute;width:115vmax;height:115vmax;margin:-57.5vmax;will-change:translate;background:radial-gradient(closest-side,var(--luz),color-mix(in srgb,var(--luz) 52%,transparent) 42%,transparent)}
@@ -118,7 +122,8 @@ button{font:inherit;color:inherit}
 .cena span{position:absolute;inset:auto 0 0;padding:40px 14px 11px;background:linear-gradient(transparent,#000000b3);color:#fff;font-size:15px;line-height:1.3;opacity:0}
 .cena:is(:hover,:focus-visible) span{opacity:1}
 .nome{display:flex;align-items:center;justify-content:space-between;gap:20px;height:var(--nome);padding-inline:var(--margem)}
-.nome h1{font-size:clamp(1.35rem,1.2rem + .7vw,1.9rem);letter-spacing:-.01em}
+.nome h1 span{color:var(--fraco)}
+.nome h1{display:flex;flex-wrap:wrap;gap:0 .4em;font-size:clamp(1.35rem,1.2rem + .7vw,1.9rem);letter-spacing:-.01em}
 .pausa{flex:none;width:48px;height:48px;padding:15px;border:0;border-radius:50%;cursor:pointer}
 .pausa svg{display:block}
 .pausa[aria-pressed=true] .i-pausa,.pausa[aria-pressed=false] .i-toca{display:none}
@@ -222,7 +227,7 @@ button{font:inherit;color:inherit}
 .livro{align-self:stretch;overflow:visible}
 .livro img{width:100%;transition:translate .7s var(--suave)}
 @media (hover:hover){
-  .livro:hover img{translate:0 -8px}
+  .livro:hover img{translate:var(--x,0) -8px}
   .moldura:hover img:only-child{scale:1.02}
   .moldura .segunda{display:block;position:absolute;inset:0;opacity:0;transition:opacity .7s}
   article:hover .segunda{opacity:1}
@@ -263,12 +268,17 @@ button{font:inherit;color:inherit}
 main{padding-bottom:var(--faixa)}
 .rodape nav{flex-wrap:wrap;gap:0 22px}
 
+/* imagens recortadas: --x desconta a sombra, para a capa ficar no centro */
+:is(.livro,.venda,.de-livro .galeria) img{translate:var(--x,0)}
+
 /* páginas de venda e de tamanhos: tudo no centro, com respiro dos dois lados */
 .venda{--lado:max(var(--margem),clamp(30px,9vw,180px));text-align:center}
 .venda :is(.destaque,.lados,.interior,.depoimentos,.folhas,.sobre,.intro){max-width:calc(1120px + var(--lado)*2);margin-inline:auto;padding-inline:var(--lado)}
 .painel{padding:clamp(26px,3vw,44px) clamp(22px,3vw,48px)}
 .painel h2,.interior h3{font-weight:200;font-size:clamp(1.45rem,1.15rem + 1vw,2.1rem);line-height:1.14;letter-spacing:-.03em;text-wrap:balance}
 .venda :is(p,li){text-wrap:pretty}
+/* aqui os quadros são muitos e altos: sem o desfoque, que mal se vê sobre este fundo, a rolagem fica leve */
+.venda .vidro{-webkit-backdrop-filter:none;backdrop-filter:none}
 .venda ul{margin:0;padding:0;list-style:none}
 /* no centro, a lista troca as bolinhas por um traço fino entre os itens */
 .venda li+li::before,.venda li>ul::before{content:"";display:block;width:28px;height:1px;margin:12px auto;background:currentColor;opacity:.4}
@@ -306,6 +316,7 @@ main{padding-bottom:var(--faixa)}
 .venda .sobre h2{margin:0 0 24px;color:inherit;font-size:clamp(1.8rem,1.2rem + 2vw,3.2rem);line-height:1.08;letter-spacing:-.035em}
 .venda .sobre p{margin-inline:auto}
 .venda .sobre .botao{margin-top:28px}
+.venda .fecho{padding-inline:var(--lado)}
 .venda .fecho .preco+.botao{margin-top:20px}
 .perguntas{width:min(100% - var(--lado)*2,820px);margin-inline:auto;padding-block:10px}
 details{padding:18px 0}
@@ -355,7 +366,7 @@ details p{margin:14px auto 0;max-width:60ch}
   .quadros{grid-template-columns:1fr 1fr;row-gap:32px}
   .quadros article:first-child{grid-column:1/-1}
   .quadros .moldura{height:auto;aspect-ratio:4/5}
-  .ebooks{grid-template-columns:1fr;gap:48px}
+  .ebooks{grid-template-columns:min(78%,300px);justify-content:center;gap:28px}
   .de-livros{grid-template-columns:1fr 1fr;row-gap:36px}
   .de-livros .botao{padding-inline:16px}
   .vitrine :is(h2,h3){overflow-wrap:anywhere;hyphens:auto;font-size:17px}
@@ -378,7 +389,7 @@ details p{margin:14px auto 0;max-width:60ch}
   @view-transition{navigation:auto}
   ::view-transition-group(*){animation-duration:.6s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
-  body,.ceu::before,.ceu::after{transition:background-color 1.4s ease-out}
+  body,.ceu,.ceu::before,.ceu::after{transition:background-color 1.4s ease-out}
   .ar i{transition:--luz 1.6s ease-out;animation:passeia 26s ease-in-out infinite alternate}
   .ar i:nth-child(2){animation-duration:33s;animation-direction:alternate-reverse}
   .ar i:nth-child(3){animation-duration:38s}

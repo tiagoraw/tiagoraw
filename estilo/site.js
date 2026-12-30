@@ -16,6 +16,7 @@ const luzes = [...document.querySelectorAll('.ar i')];
 const pintar = lista => {
   const [base, ...cores] = lista.split(' ');
   document.body.style.setProperty('--sala', base);
+  document.body.style.setProperty('--tom', cores[0]);
   luzes.forEach((l, i) => l.style.setProperty('--luz', cores[i % 4 % cores.length]));
 };
 let naFrente = null;
