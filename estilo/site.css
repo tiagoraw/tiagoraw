@@ -440,11 +440,42 @@ summary::after{content:"+";font-size:1.3em;line-height:.9}
 details[open] summary::after{content:"–"}
 details p{margin:14px auto 0;max-width:60ch}
 
+/* Folhear o e-book (nos dois modelos). Sem JavaScript é uma fileira que rola para o lado; o site.js põe a classe "vivo" e vira livro.
+   --r é a proporção da página. "dupla": duas páginas lado a lado. "verso": página da esquerda. */
+.livreto{outline:0}
+.miolo{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.pagina{flex:none;width:min(76vw,380px);aspect-ratio:var(--r);overflow:hidden;border-radius:4px;scroll-snap-align:center}
+.pagina img{width:100%;height:100%;object-fit:cover}
+.convite{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;border-radius:4px;text-align:center}
+.convite p{max-width:12em;font-weight:200;font-size:clamp(1.4rem,1.1rem + 1.2vw,2.1rem);line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+.vivo .miolo{display:block;position:relative;overflow:visible;width:min(100%,72vh*var(--r));aspect-ratio:var(--r);margin-inline:auto;perspective:2600px;touch-action:pan-y pinch-zoom;cursor:pointer;-webkit-user-select:none;user-select:none}
+.vivo .pagina{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;transform-origin:0 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.vivo .pagina:not([inert]){box-shadow:0 24px 50px -30px #000b}
+.vivo .amplia{cursor:pointer}
+/* Duas páginas: fechado, o livro fica no centro; ao abrir, desliza para dar lugar à página da esquerda. */
+.dupla .miolo{width:min(100%,76vh*2*var(--r));aspect-ratio:calc(2*var(--r));translate:-25% 0}
+.dupla.aberto .miolo{translate:0 0}
+.dupla .pagina{left:50%;width:50%;border-radius:0 5px 5px 0}
+.dupla .verso{left:0;transform-origin:100% 50%;border-radius:5px 0 0 5px}
+/* A sombra da dobra, no meio do livro. */
+.dupla .pagina::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0006,#0000 9%)}
+.dupla .verso::after{background:linear-gradient(270deg,#0006,#0000 9%)}
+.folhear .passar{margin-top:28px;border:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.folhear .passar[hidden],.livreto[hidden],.estante[hidden]{display:none}
+.folhear .passar button:disabled{opacity:.3;cursor:default}
+.folhear .ampliar svg{width:22px;margin:auto}
+/* No pacote: qual e-book está aberto. */
+.estante{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;margin-bottom:32px}
+.estante button{padding:12px 4px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;opacity:.72;text-underline-offset:6px}
+.estante button:hover{opacity:1}
+.estante [aria-pressed=true]{opacity:1;text-decoration:underline}
+.venda .folhear{padding:clamp(28px,3vw,48px) var(--margem) 0}
+
 /* == 16. PÁGINAS DE VENDA, MODELO B ==
    Os endereços com final b2 (/cinemab2), para testar anúncios. Mesmos textos do modelo A, outro desenho:
    fundo claro, texto à esquerda, linhas finas no lugar dos vidros e placas com as cores da capa.
    As classes daqui começam com "b-" e não mexem no resto do site. */
-.modelo-b{--lado:max(var(--margem),calc(50vw - 700px));--entre:clamp(88px,11vw,176px);--col:clamp(28px,5vw,88px);padding-inline:var(--lado)}
+.modelo-b{overflow-x:clip;--lado:max(var(--margem),calc(50vw - 700px));--entre:clamp(88px,11vw,176px);--col:clamp(28px,5vw,88px);padding-inline:var(--lado)}
 .modelo-b>section+section{margin-top:var(--entre)}
 .modelo-b :is(p,li){text-wrap:pretty}
 .modelo-b :is(p,ul)+:is(p,ul){margin-top:18px}
@@ -477,6 +508,31 @@ details p{margin:14px auto 0;max-width:60ch}
 /* --r é a proporção da imagem: reserva o espaço antes de ela chegar */
 .b-palco img{width:min(100%,64vh*var(--r))}
 
+/* As garantias, perto dos botões de compra. */
+.modelo-b .b-garantias{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px;color:var(--fraco);font-size:15px}
+
+/* Folhear: título à esquerda e o livro embaixo, na largura toda. */
+.b-folhear>div:first-child,.b-trabalho>p{margin-bottom:clamp(32px,4vw,56px)}
+.b-folhear h2+p,.b-trabalho h2+p{margin-top:16px;color:var(--fraco)}
+
+/* O trabalho do autor. As fotos dividem a linha conforme a proporção de cada uma, todas com a mesma altura. */
+.b-trabalho .filmes{grid-template-columns:repeat(2,1fr);padding:0}
+.b-trabalho .galeria{display:flex;gap:var(--vao)}
+.b-trabalho .galeria>div{flex-basis:0;min-width:0;overflow:hidden;border-radius:12px}
+.b-trabalho .galeria img{width:100%;height:100%;object-fit:cover}
+
+/* A conta do pacote. */
+.b-conta{margin:clamp(24px,3vw,40px) 0 0}
+.b-conta div{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-top:1px solid #ffffff4d}
+.b-conta dd{margin:0;white-space:nowrap}
+.b-conta .total{align-items:baseline;font-weight:200;font-size:clamp(1.6rem,1.2rem + 1.6vw,2.7rem);letter-spacing:-.03em}
+
+/* A oferta de levar os quatro. */
+.b-pacote{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:32px var(--col);align-items:center}
+.b-pacote p{max-width:36em;margin-top:18px}
+.b-pacote .botao{margin-top:28px;background:none;color:var(--tinta);box-shadow:inset 0 0 0 1px currentColor}
+.b-pacote>img{justify-self:center;width:min(100%,50vh*var(--r))}
+
 /* O problema: título de um lado e texto do outro. A resposta repete o desenho dentro da placa. */
 .b-lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:28px var(--col);align-items:start}
 .modelo-b>.b-lado.placa{margin-top:clamp(56px,7vw,112px)}
@@ -492,7 +548,7 @@ details p{margin:14px auto 0;max-width:60ch}
 .b-folha{display:grid;place-items:center}
 .b-folha img{width:min(100%,74vh*var(--r));border-radius:12px}
 /* Livros recortados: a sombra some aos poucos, sem mostrar a borda da imagem no fundo claro. */
-.recorte img,.b-fim>img{border-radius:0;-webkit-mask:linear-gradient(90deg,#000 90%,transparent),linear-gradient(#000 88%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 90%,transparent) intersect,linear-gradient(#000 88%,transparent)}
+.recorte img,.b-pacote>img,.b-fim>img{border-radius:0;-webkit-mask:linear-gradient(90deg,#000 90%,transparent),linear-gradient(#000 88%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 90%,transparent) intersect,linear-gradient(#000 88%,transparent)}
 /* Duas páginas juntas, como um livro aberto, com a sombra da dobra no meio. */
 .b-aberto{position:relative;display:flex;border-radius:8px;overflow:hidden;box-shadow:0 34px 60px -34px #14171a99}
 .b-aberto img{flex:1 1 0;min-width:0;aspect-ratio:1190/1684;object-fit:cover}
@@ -555,9 +611,9 @@ details p{margin:14px auto 0;max-width:60ch}
 /* Tablet e celular: uma coluna. A ordem na abertura é título, livro e compra. */
 @media (max-width:1023px){
   .b-abertura{grid-template:"titulo" "palco" "compra"/minmax(0,1fr);row-gap:28px;min-height:0;padding-top:0}
-  .b-palco img{width:min(100%,38vh*var(--r))}
+  .b-palco img{width:min(100%,27vh*var(--r))}
   .b-abertura .b-compra{padding:0}
-  .modelo-b :is(.b-lado,.b-pontos,.b-autor,.b-oferta,.b-perguntas,.b-fim,.b-capitulo,.so-texto .b-texto){grid-template-columns:minmax(0,1fr)!important}
+  .modelo-b :is(.b-lado,.b-pontos,.b-autor,.b-oferta,.b-pacote,.b-perguntas,.b-fim,.b-capitulo,.so-texto .b-texto){grid-template-columns:minmax(0,1fr)!important}
   .modelo-b .b-capitulo>:first-child{order:0!important}
   .b-pontos>.b-texto{grid-column:1}
   .b-autor>img{width:calc(100% + var(--lado)*2);height:auto;aspect-ratio:4/5;border-radius:0}
@@ -573,6 +629,17 @@ details p{margin:14px auto 0;max-width:60ch}
   /* as fotos dos workshops passam para o lado com o dedo */
   .b-folhas>div{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado)}
   .b-folhas img{flex:none;width:58vw}
+  .b-trabalho .galeria{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado)}
+  .b-trabalho .galeria>div{flex:none;height:300px}
+  .b-trabalho .filmes{grid-template-columns:1fr}
+  /* A abertura cabe na primeira tela: título menor e placa mais baixa, para o preço e o botão aparecerem logo. */
+  .b-abertura{row-gap:18px}
+  .b-titulo{padding-top:0}
+  .b-titulo h1{font-size:clamp(2rem,1.1rem + 4.4vw,2.7rem)}
+  .b-titulo p{margin-top:12px;font-size:1rem}
+  .b-palco{padding:14px}
+  .b-abertura .preco{margin-top:0}
+  .b-abertura .botao{margin-top:12px;padding-block:17px}
 }
 
 /* == 17. TELAS MENORES ==
@@ -672,6 +739,8 @@ details p{margin:14px auto 0;max-width:60ch}
   .com-js .trilho .atual{opacity:1;scale:1}
   .sala .tela img{animation:revela .55s ease-out}
   /* Modelo B: ao abrir, a placa se estende e o livro sobe para o lugar. */
+  .vivo .pagina{transition:transform .95s cubic-bezier(.45,.05,.25,1),z-index 0s .3s}
+  .dupla .paginas{transition:translate .95s cubic-bezier(.45,.05,.25,1)}
   .b-palco{animation:estende 1.1s var(--suave)}
   .b-palco img{animation:sobe 1.4s var(--suave)}
 }

@@ -1,6 +1,7 @@
 // COMPORTAMENTO DO SITE: tudo o que se mexe ou responde ao mouse, ao dedo e ao teclado.
 // Ordem: 1. menu  2. cor do fundo  3. luz que segue a pessoa  4. menu que se esconde  5. baixar fotos aos poucos
-//        6. abertura da Home  7. vídeos  8. carrossel do P`E  9. foto em tela cheia  10. pedido de quadros.
+//        6. abertura da Home  7. vídeos  8. carrossel do P`E  9. foto em tela cheia  10. pedido de quadros
+//        11. folhear o e-book  12. clique em comprar.
 // As páginas funcionam sem este arquivo: ele só acrescenta movimento e conforto. O visual fica em site.css.
 const raiz = document.documentElement;
 // Escolhe o texto pela língua da página: em('português', 'inglês').
@@ -253,7 +254,7 @@ document.querySelectorAll('.carrossel').forEach(c => {
 
 // ========== 9. FOTO EM TELA CHEIA ==========
 // Com setas, teclado e dedo. As setas passam pelas fotos do mesmo grupo.
-const grupos = '.parede, .trilho, .galeria';
+const grupos = '.parede, .trilho, .galeria, .miolo';
 if (document.querySelector('.amplia') && window.HTMLDialogElement) {
   const seta = d => `<svg viewBox="0 0 24 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
   const sala = document.createElement('dialog');
@@ -324,4 +325,86 @@ document.querySelectorAll('.compra').forEach(f => {
       `Hello! I would like the print ${f.dataset.nome}.\nSize: ${t}\nPaper: ${p}\nQuantity: ${qtd.value}\nTotal: ${reais(total())}`);
     location.href = `${f.action}?text=${encodeURIComponent(texto)}`;
   });
+});
+
+// ========== 11. FOLHEAR O E-BOOK ==========
+// Transforma a fileira de páginas em um livro. No computador, duas páginas lado a lado; no celular (ou em livro deitado), uma por vez.
+// Vira com um toque na página, arrastando, pelas setas da tela ou do teclado.
+document.querySelectorAll('.livreto').forEach(l => {
+  const caixa = l.querySelector('.miolo'), folhas = [...caixa.children], barra = l.querySelector('.passar'), conta = barra.querySelector('p');
+  const [ant, prox, ampliar] = barra.querySelectorAll('button'), largo = matchMedia('(min-width: 768px)');
+  const deitado = parseFloat(l.style.getPropertyValue('--r')) > 1;
+  // n: quantas vezes o livro já foi virado. dupla: se mostra duas páginas.
+  let n = 0, dupla = false;
+  const ultima = () => dupla ? Math.floor(folhas.length / 2) : folhas.length - 1;
+  // Páginas à vista. Com o livro aberto, a virada 1 mostra as páginas 1 e 2; a virada 2, as páginas 3 e 4.
+  const aVista = i => dupla ? i === 2 * n - 1 || i === 2 * n : i === n;
+  const mostrar = () => {
+    folhas.forEach((f, i) => {
+      const folha = dupla ? Math.ceil(i / 2) : i;      // em qual virada a página aparece
+      const verso = dupla && i % 2 === 1;              // página da esquerda
+      const virada = verso ? folha <= n : folha < n;
+      f.classList.toggle('verso', verso);
+      f.style.transform = `rotateY(${verso ? (virada ? 0 : 180) : (virada ? -180 : 0)}deg)`;
+      // As já viradas ficam empilhadas na ordem; as que faltam, na ordem contrária.
+      f.style.zIndex = virada ? i : folhas.length * 2 - i;
+      f.inert = !aVista(i);
+    });
+    l.classList.toggle('aberto', n > 0);
+    ant.disabled = n === 0; prox.disabled = n === ultima();
+    ampliar.disabled = !folhas.some((f, i) => aVista(i) && f.querySelector('.amplia'));
+    conta.textContent = `${n + 1} / ${ultima() + 1}`;
+  };
+  const virar = d => { const novo = Math.max(0, Math.min(ultima(), n + d)); if (novo !== n) { n = novo; mostrar(); } };
+  // Ao mudar o tamanho da tela, continua na mesma página.
+  const medir = () => {
+    const antes = dupla, pag = dupla ? Math.max(0, 2 * n - 1) : n;
+    dupla = largo.matches && !deitado;
+    if (dupla !== antes) n = dupla ? Math.ceil(pag / 2) : pag;
+    l.classList.toggle('dupla', dupla); mostrar();
+  };
+  largo.addEventListener('change', medir);
+  l.classList.add('vivo'); barra.hidden = false; medir();
+
+  ant.addEventListener('click', () => virar(-1));
+  prox.addEventListener('click', () => virar(1));
+  // Ampliar abre em tela cheia a página que está à vista (parte 9).
+  ampliar.addEventListener('click', () => folhas.filter((f, i) => aVista(i) && f.querySelector('.amplia')).pop()?.querySelector('.amplia').click());
+  l.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); virar(d); } });
+  // Dedo ou mouse: arrastar mais de 40px vira; um toque vira para o lado tocado.
+  let x0 = null, arrastou = false;
+  caixa.addEventListener('dragstart', e => e.preventDefault());
+  caixa.addEventListener('pointerdown', e => { x0 = e.isPrimary ? e.clientX : null; arrastou = false; });
+  addEventListener('pointerup', e => {
+    if (x0 === null) return;
+    const d = e.clientX - x0; x0 = null;
+    if (Math.abs(d) > 40) { arrastou = true; virar(d < 0 ? 1 : -1); }
+  });
+  addEventListener('pointercancel', () => { x0 = null; });
+  caixa.addEventListener('click', e => {
+    if (!e.detail || e.metaKey || e.ctrlKey || e.shiftKey) return; // teclado ou botão de ampliar: abre em tela cheia
+    if (e.target.closest('.botao') && !arrastou) return;
+    e.preventDefault(); e.stopPropagation();
+    if (arrastou) { arrastou = false; return; }
+    const r = caixa.getBoundingClientRect(), lado = (e.clientX - r.left) / r.width;
+    virar(n > 0 && lado < (dupla ? .5 : .25) ? -1 : 1);
+  }, true);
+});
+// No pacote: os botões escolhem qual e-book está aberto.
+document.querySelectorAll('.estante').forEach(a => {
+  const botoes = [...a.children], livros = [...a.parentElement.querySelectorAll('.livreto')];
+  const abrir = k => botoes.forEach((b, i) => { b.setAttribute('aria-pressed', i === k); livros[i].hidden = i !== k; });
+  botoes.forEach((b, i) => b.addEventListener('click', () => abrir(i)));
+  a.hidden = false; abrir(0);
+});
+
+// ========== 12. CLIQUE EM COMPRAR ==========
+// Avisa o Google Analytics e o Pixel da Meta quando alguém vai para o pagamento, para os anúncios procurarem quem compra.
+// Só funciona em tiagoraw.com: nos testes do computador, a medição está desligada.
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[data-produto]');
+  if (!a) return;
+  const nome = a.dataset.produto, value = Number(a.dataset.valor), currency = 'BRL';
+  window.gtag?.('event', 'begin_checkout', { currency, value, items: [{ item_id: nome, item_name: nome, price: value, quantity: 1 }] });
+  window.fbq?.('track', 'InitiateCheckout', { content_ids: [nome], content_name: nome, content_type: 'product', value, currency });
 });
