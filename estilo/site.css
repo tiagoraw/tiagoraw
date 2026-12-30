@@ -122,8 +122,8 @@ button{font:inherit;color:inherit}
 .cena span{position:absolute;inset:auto 0 0;padding:40px 14px 11px;background:linear-gradient(transparent,#000000b3);color:#fff;font-size:15px;line-height:1.3;opacity:0}
 .cena:is(:hover,:focus-visible) span{opacity:1}
 .nome{display:flex;align-items:center;justify-content:space-between;gap:20px;height:var(--nome);padding-inline:var(--margem)}
-.nome h1 span{color:var(--fraco)}
-.nome h1{display:flex;flex-wrap:wrap;gap:0 .4em;font-size:clamp(1.35rem,1.2rem + .7vw,1.9rem);letter-spacing:-.01em}
+.nome h1{display:flex;align-items:baseline;gap:4px .5em;font-size:clamp(1.7rem,1.4rem + 1.1vw,2.5rem);line-height:1.05;letter-spacing:-.02em}
+.nome h1 span{color:var(--fraco);font-size:.56em;letter-spacing:0}
 .pausa{flex:none;width:48px;height:48px;padding:15px;border:0;border-radius:50%;cursor:pointer}
 .pausa svg{display:block}
 .pausa[aria-pressed=true] .i-pausa,.pausa[aria-pressed=false] .i-toca{display:none}
@@ -281,15 +281,17 @@ main{padding-bottom:var(--faixa)}
 .venda .vidro{-webkit-backdrop-filter:none;backdrop-filter:none}
 .venda ul{margin:0;padding:0;list-style:none}
 /* no centro, a lista troca as bolinhas por um traço fino entre os itens */
-.venda li+li::before,.venda li>ul::before{content:"";display:block;width:28px;height:1px;margin:12px auto;background:currentColor;opacity:.4}
+.venda li+li::before,.venda li>ul::before{content:"";display:block;width:14px;height:1px;margin:5px auto;background:currentColor;opacity:.4}
 .venda :is(h2,h3,p,ul)+:is(p,ul){margin-top:20px}
+.venda>.faixa:first-child{padding-top:clamp(20px,2.6vw,40px)}
 .venda .cabeca{padding-inline:var(--lado)}
 .venda .cabeca p{margin-top:0}
 .venda .preco{font-size:clamp(1.3rem,1.1rem + .7vw,1.75rem);font-weight:200;line-height:1.3;letter-spacing:-.02em}
 .venda .promo{white-space:normal}
 .destaque{display:grid;justify-items:center;gap:clamp(28px,3.4vw,52px)}
 .destaque figure{width:100%}
-.destaque figure img{width:auto;max-width:min(100%,620px);max-height:62vh;margin-inline:auto}
+/* --r é a proporção da imagem: com ela o espaço já fica reservado, e a página não pula quando a imagem chega */
+.destaque figure img{width:min(100%,620px,62vh*var(--r));margin-inline:auto}
 .destaque figcaption{margin-bottom:16px;font-size:18px}
 .destaque .painel{width:min(100%,680px);font-size:clamp(1.06rem,1rem + .3vw,1.25rem)}
 .destaque .painel h3{font-weight:300;font-size:1.25em}
@@ -305,7 +307,7 @@ main{padding-bottom:var(--faixa)}
 .interior .texto{max-width:68ch}
 .paginas{display:flex;justify-content:center;gap:clamp(8px,1.4vw,20px);width:min(100%,780px)}
 .paginas img{min-width:0;width:calc(50% - 10px);border-radius:12px}
-.paginas img:only-child{width:auto;max-width:min(100%,560px);max-height:66vh}
+.paginas img:only-child{width:min(100%,560px,66vh*var(--r))}
 .depoimentos{--por:3;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,1.4vw,20px)}
 .de-dois{--por:2}
 .depoimentos blockquote{display:flex;flex:0 1 calc((100% - clamp(12px,1.4vw,20px)*(var(--por) - 1))/var(--por));flex-direction:column;justify-content:space-between;gap:22px}
@@ -366,6 +368,7 @@ details p{margin:14px auto 0;max-width:60ch}
   .quadros{grid-template-columns:1fr 1fr;row-gap:32px}
   .quadros article:first-child{grid-column:1/-1}
   .quadros .moldura{height:auto;aspect-ratio:4/5}
+  .nome h1{flex-direction:column}
   .ebooks{grid-template-columns:min(78%,300px);justify-content:center;gap:28px}
   .de-livros{grid-template-columns:1fr 1fr;row-gap:36px}
   .de-livros .botao{padding-inline:16px}
@@ -379,7 +382,7 @@ details p{margin:14px auto 0;max-width:60ch}
   .galeria{display:flex!important;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--margem)*-1);padding-inline:var(--margem);scroll-padding-inline:var(--margem);scrollbar-width:none}
   .galeria .amplia{flex:none;width:88%;scroll-snap-align:start}
   .galeria .amplia:only-child{width:100%}
-  .destaque figure img{max-height:48vh}
+  .destaque figure img{width:min(100%,48vh*var(--r))}
   .depoimentos{--por:1}
   .folhas{flex-wrap:wrap}
   .folhas img{flex:0 1 calc(50% - var(--vao))}
