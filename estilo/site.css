@@ -179,8 +179,7 @@ button{font:inherit;color:inherit}
 .cena:is(:hover,:focus-visible) span{opacity:1}
 /* Linha embaixo do mosaico: título em português, em inglês menor (.56em do tamanho dele) e o botão de pausa. */
 .nome{display:flex;align-items:center;justify-content:space-between;gap:20px;height:var(--nome);padding-inline:var(--margem)}
-.nome h1{display:flex;align-items:baseline;gap:4px .5em;font-size:clamp(1.7rem,1.4rem + 1.1vw,2.5rem);line-height:1.05;letter-spacing:-.02em}
-.nome h1 span{color:var(--fraco);font-size:.56em;letter-spacing:0}
+.nome h1{font-size:clamp(1.7rem,1.4rem + 1.1vw,2.5rem);line-height:1.05;letter-spacing:-.02em}
 /* Botão redondo de pausar e retomar. */
 .pausa{flex:none;width:48px;height:48px;padding:15px;border:0;border-radius:50%;cursor:pointer}
 .pausa svg{display:block}
@@ -358,7 +357,9 @@ button{font:inherit;color:inherit}
 .compra label{display:grid;gap:6px;font-weight:300;font-size:15px}
 .compra :is(select,input){width:100%;height:52px;padding:0 14px;border:1px solid #868d94;border-radius:12px;background:#fff;color:var(--tinta-preta);font:inherit;font-weight:300;font-size:17px}
 .compra :is(select,input):hover{border-color:var(--tinta-preta)}
-.nota{color:var(--fraco);font-size:15px}
+.nota{margin-top:18px;color:var(--fraco);font-size:15px}
+/* na loja, o botão ocupa a largura toda: o aviso fica no centro, embaixo dele */
+.ficha .nota{text-align:center}
 
 /* == 14. RODAPÉ == */
 .rodape{margin-top:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px 48px;padding:0 var(--margem) clamp(28px,4vw,52px)}
@@ -400,6 +401,19 @@ main{padding-bottom:var(--faixa)}
 .destaque .painel{width:min(100%,680px);font-size:clamp(1.06rem,1rem + .3vw,1.25rem)}
 .destaque .painel h3{font-weight:300;font-size:1.25em}
 .destaque .botao{display:block;margin-top:28px;padding-block:18px}
+/* A abertura cabe na primeira tela: livro menor, e preço e botão logo embaixo. */
+.entrada{gap:clamp(16px,2vw,28px)}
+.entrada figure img{width:min(100%,460px,36vh*var(--r))}
+.valores .preco{font-size:clamp(1.55rem,1.2rem + 1.2vw,2.3rem)}
+.valores .botao{width:min(100%,420px);margin:16px auto 0}
+.valores .promo,.painel .promo{margin-top:10px}
+.painel .garantias+*{margin-top:26px}
+.lados .botao{margin-top:28px}
+.destaque>img{width:min(100%,460px,50vh*var(--r))}
+.destaque>.botao{margin-top:0}
+.painel .conta{margin-top:0}
+.painel .conta div:first-child{padding-top:0;border:0}
+.venda .valores .garantias{margin-top:16px}
 /* Seções "lados", "pontos" e "cartoes": quadros lado a lado, cada um com pelo menos 280px; os que não cabem descem. */
 .lados{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(12px,1.4vw,20px)}
 .ponto{display:grid;place-items:center;margin:0!important;font-size:clamp(1.15rem,1rem + .6vw,1.45rem);line-height:1.3;text-wrap:balance}
@@ -471,6 +485,23 @@ details p{margin:14px auto 0;max-width:60ch}
 .estante [aria-pressed=true]{opacity:1;text-decoration:underline}
 .venda .folhear{padding:clamp(28px,3vw,48px) var(--margem) 0}
 
+/* As garantias, perto dos botões de compra. */
+:is(.venda,.modelo-b) .garantias{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px;color:var(--fraco);font-size:15px}
+.venda .garantias{justify-content:center}
+.venda .garantias li::before{content:none}
+
+/* O trabalho do autor. As fotos dividem a linha conforme a proporção de cada uma, todas com a mesma altura. */
+.trabalho .filmes{grid-template-columns:repeat(2,1fr);padding:0}
+.trabalho .galeria{display:flex;gap:var(--vao)}
+.trabalho .galeria>div{flex-basis:0;min-width:0;overflow:hidden;border-radius:12px}
+.venda .trabalho{padding-inline:var(--margem)}
+
+/* A conta do pacote: cada e-book, a soma e o preço dos quatro juntos. */
+.conta{margin:clamp(24px,3vw,40px) 0 0;text-align:left}
+.conta div{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-top:1px solid #ffffff4d}
+.conta dd{margin:0;white-space:nowrap}
+.conta .total{align-items:baseline;font-weight:200;font-size:clamp(1.6rem,1.2rem + 1.6vw,2.7rem);letter-spacing:-.03em}
+
 /* == 16. PÁGINAS DE VENDA, MODELO B ==
    Os endereços com final b2 (/cinemab2), para testar anúncios. Mesmos textos do modelo A, outro desenho:
    fundo claro, texto à esquerda, linhas finas no lugar dos vidros e placas com as cores da capa.
@@ -483,7 +514,6 @@ details p{margin:14px auto 0;max-width:60ch}
 .modelo-b .b-grande{max-width:15em;font-size:clamp(2.2rem,1.2rem + 3.8vw,5rem);line-height:1}
 .modelo-b .preco{font-weight:200;font-size:clamp(1.55rem,1.2rem + 1.2vw,2.3rem);line-height:1.2;letter-spacing:-.025em}
 .modelo-b .promo{margin-top:16px}
-.modelo-b .nota{margin-top:6px}
 .modelo-b .botao{padding:19px 34px;border-radius:32px;font-size:17px}
 /* As listas viram linhas separadas por um fio. */
 .modelo-b ul{margin:0;padding:0;list-style:none}
@@ -508,24 +538,9 @@ details p{margin:14px auto 0;max-width:60ch}
 /* --r é a proporção da imagem: reserva o espaço antes de ela chegar */
 .b-palco img{width:min(100%,64vh*var(--r))}
 
-/* As garantias, perto dos botões de compra. */
-.modelo-b .b-garantias{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px;color:var(--fraco);font-size:15px}
-
 /* Folhear: título à esquerda e o livro embaixo, na largura toda. */
 .b-folhear>div:first-child,.b-trabalho>p{margin-bottom:clamp(32px,4vw,56px)}
 .b-folhear h2+p,.b-trabalho h2+p{margin-top:16px;color:var(--fraco)}
-
-/* O trabalho do autor. As fotos dividem a linha conforme a proporção de cada uma, todas com a mesma altura. */
-.b-trabalho .filmes{grid-template-columns:repeat(2,1fr);padding:0}
-.b-trabalho .galeria{display:flex;gap:var(--vao)}
-.b-trabalho .galeria>div{flex-basis:0;min-width:0;overflow:hidden;border-radius:12px}
-.b-trabalho .galeria img{width:100%;height:100%;object-fit:cover}
-
-/* A conta do pacote. */
-.b-conta{margin:clamp(24px,3vw,40px) 0 0}
-.b-conta div{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-top:1px solid #ffffff4d}
-.b-conta dd{margin:0;white-space:nowrap}
-.b-conta .total{align-items:baseline;font-weight:200;font-size:clamp(1.6rem,1.2rem + 1.6vw,2.7rem);letter-spacing:-.03em}
 
 /* A oferta de levar os quatro. */
 .b-pacote{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:32px var(--col);align-items:center}
@@ -629,15 +644,20 @@ details p{margin:14px auto 0;max-width:60ch}
   /* as fotos dos workshops passam para o lado com o dedo */
   .b-folhas>div{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado)}
   .b-folhas img{flex:none;width:58vw}
-  .b-trabalho .galeria{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado)}
-  .b-trabalho .galeria>div{flex:none;height:300px}
-  .b-trabalho .filmes{grid-template-columns:1fr}
+  .trabalho .galeria{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--borda)*-1);padding-inline:var(--borda)}
+  .modelo-b{--borda:var(--lado)}
+  .venda{--borda:var(--margem)}
+  .trabalho .galeria>div{flex:none;height:300px}
+  .trabalho .filmes{grid-template-columns:1fr}
   /* A abertura cabe na primeira tela: título menor e placa mais baixa, para o preço e o botão aparecerem logo. */
   .b-abertura{row-gap:18px}
   .b-titulo{padding-top:0}
   .b-titulo h1{font-size:clamp(2rem,1.1rem + 4.4vw,2.7rem)}
   .b-titulo p{margin-top:12px;font-size:1rem}
   .b-palco{padding:14px}
+  .entrada{gap:12px}
+  .venda>.faixa:first-child .cabeca{padding-bottom:16px}
+  .valores .promo{margin-top:4px}
   .b-abertura .preco{margin-top:0}
   .b-abertura .botao{margin-top:12px;padding-block:17px}
 }
@@ -690,7 +710,6 @@ details p{margin:14px auto 0;max-width:60ch}
   .quadros{grid-template-columns:1fr 1fr;row-gap:32px}
   .quadros article:first-child{grid-column:1/-1}
   .quadros .moldura{height:auto;aspect-ratio:4/5}
-  .nome h1{flex-direction:column}
   /* E-books da Home: um embaixo do outro, no centro, com até 300px. */
   .ebooks{grid-template-columns:min(78%,300px);justify-content:center;gap:28px}
   .de-livros{grid-template-columns:1fr 1fr;row-gap:36px}
@@ -708,6 +727,7 @@ details p{margin:14px auto 0;max-width:60ch}
   .galeria .amplia{flex:none;width:88%;scroll-snap-align:start}
   .galeria .amplia:only-child{width:100%}
   .destaque figure img{width:min(100%,48vh*var(--r))}
+  .entrada figure img{width:min(100%,27vh*var(--r))}
   .depoimentos{--por:1}
   .folhas{flex-wrap:wrap}
   .folhas img{flex:0 1 calc(50% - var(--vao))}
